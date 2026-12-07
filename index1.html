@@ -282,7 +282,7 @@
         </div>
         <div class="tpl-memrow">
             <button type="button" class="btn-tpl gold" onclick="tplOpenMemExport()">导出客户记忆txt（给电脑导入）</button>
-            <button type="button" class="btn-tpl" onclick="tplOpenMemImport()">导入电脑数据（模板+记忆）</button>
+            <button type="button" class="btn-tpl" onclick="tplOpenMemImport()">导入电脑模板+记忆</button>
         </div>
         <details class="tpl-more" id="tplMore">
             <summary>模板数据管理（电脑 ⇄ 网页）</summary>
@@ -2304,7 +2304,7 @@
             setTimeout(() => URL.revokeObjectURL(link.href), 100);
         }
 
-        // ================= 模板指定列记忆（对应桌面版 run6.1.3 的“模板指定列记忆功能”） =================
+        // ================= 模板指定列记忆（对应桌面版 run6.4.1 的“模板指定列记忆功能”（含个人循环范围、前缀循环范围）） =================
         // 网页无法扫描电脑上的模板文件夹：各套模板里“每个项目有几个模板”由电脑导出后粘贴导入；
         // 记忆（每个客户上一次用到的模板号）与桌面版 理单模板记忆.json 是同一个格式，可以互相复制。
         const TPL_LS_KEY = 'huangensi_tpl_memory_v1';
@@ -2352,8 +2352,11 @@
 
         function tplNormalizeStore(d) {
             // 与桌面版 TemplateStore.load 一致（含旧版只有一套模板的兼容）
-            const st = { template_root: "", template_roots: ["", ""], active_set: 0, mode: 0, records: {} };
+            const st = { template_root: "", template_roots: ["", ""], active_set: 0, mode: 0, records: {}, prefix_ranges: {} };
             if (d && typeof d === 'object') {
+                if (typeof d.ae_path === 'string') st.ae_path = d.ae_path;           // 电脑版自己的设置，原样带着，导出回电脑时不丢
+                if (d.caishen && typeof d.caishen === 'object' && !Array.isArray(d.caishen)) st.caishen = d.caishen;
+                if (d.prefix_ranges && typeof d.prefix_ranges === 'object' && !Array.isArray(d.prefix_ranges)) st.prefix_ranges = d.prefix_ranges;   // 【前缀循环范围】
                 if (typeof d.template_root === 'string') st.template_root = d.template_root;
                 if (Array.isArray(d.template_roots)) st.template_roots = d.template_roots.map(x => String(x || ''));
                 if (d.active_set === 1) st.active_set = 1;
@@ -2455,14 +2458,61 @@
             return 0;
         }
 
-        // 某客户在某一套模板里，某项目的专属循环范围 [a, b]（电脑版设置，网页只读取、不改动），没设置返回 null
-        const TPL_RANGE_PROJECTS = ["化太岁一份"];
+        // ---- 循环范围（对应桌面版 run6.4.1：个人范围 + 前缀范围）。范围由电脑版设置，网页导入后按它分配，也能导出回电脑 ----
+        const TPL_RANGE_TYPES = ['化太岁', '化太岁单面', '龙莲太岁', '清水寺', '补财库', '消灾', '接贵人', '学业', '健康', '爱情', '踩小人', '放鱼', '香油', '斩小人'];
+        function tplRangeIdent(name) {
+            // 项目名/模板文件夹名 → [项目类型, 份数]；不支持设置范围的返回 null。龙莲太岁和化太岁分开记，一份和两份也分开记
+            let t = String(name == null ? '' : name).normalize('NFKC').replace(/\s+/g, '');
+            let qty = 1;
+            const m = t.match(/^(.+?)([0-9]{1,2}|[一二两兩双雙三四五六七八九十]{1,3})(?:份|桶|筒|位|个|福|符)?$/);
+            if (m) {
+                t = m[1];
+                const q = _tplCanon('放鱼' + m[2]);
+                if (!q) return null;
+                qty = q[1];
+            }
+            const c = _tplCanon(t);
+            if (!c) return null;
+            const typ = (t.includes('龙莲') || t.includes('龍蓮')) ? '龙莲太岁' : c[0];
+            return TPL_RANGE_TYPES.includes(typ) ? [typ, qty] : null;
+        }
+        function tplRangeKey(rec, setName, proj) {
+            // 某客户（或某前缀）记录里，和这个项目对应的范围条目名（先按名字完全一致，再按“同项目同份数”）；没有返回 null
+            const want = tplRangeIdent(proj);
+            if (!want) return null;
+            const d = ((((rec || {}).ranges || {})[setName]) || {});
+            if (_hasOwn(d, proj)) return proj;
+            for (const k of Object.keys(d)) {
+                const w = tplRangeIdent(k);
+                if (w && w[0] === want[0] && w[1] === want[1]) return k;
+            }
+            return null;
+        }
         function tplRecRange(rec, setName, proj) {
+            // 某客户在某一套模板里，某项目的专属循环范围 [a, b]，没设置返回 null
             try {
-                const v = ((((rec || {}).ranges || {})[setName]) || {})[proj];
+                const key = tplRangeKey(rec, setName, proj);
+                const v = key ? rec.ranges[setName][key] : null;
                 if (v && parseInt(v[0], 10) >= 1 && parseInt(v[1], 10) >= parseInt(v[0], 10)) return [parseInt(v[0], 10), parseInt(v[1], 10)];
             } catch (e) { /* 范围数据不对就当没设置 */ }
             return null;
+        }
+        function tplPrefixRules() {
+            const st = tplState.store;
+            if (!st.prefix_ranges || typeof st.prefix_ranges !== 'object' || Array.isArray(st.prefix_ranges)) st.prefix_ranges = {};
+            return st.prefix_ranges;
+        }
+        function tplPrefixRange(key, setName, proj) {
+            // 某客户（归一后的名称）命中的前缀范围：几个前缀都命中时，取最长（最具体）且设置了这个项目的那条；没有返回 null
+            let best = null;
+            const rules = tplPrefixRules();
+            for (const pk of Object.keys(rules)) {
+                if (pk && key.startsWith(pk) && (best === null || pk.length > best[0].length)) {
+                    const rg = tplRecRange(rules[pk], setName, proj);
+                    if (rg) best = [pk, rg];
+                }
+            }
+            return best ? best[1] : null;
         }
         function tplNextInRange(last, a, b) {
             // 在 a..b 里循环：上次在 [a,b) 里 → +1；上次就是 b 或不在范围内/没有记录 → 从 a 开始
@@ -2534,7 +2584,7 @@
                     if (!missing.includes(nm)) missing.push(nm);
                     continue;
                 }
-                const _rg = TPL_RANGE_PROJECTS.includes(nm) ? tplRecRange(rec, setName, nm) : null;
+                const _rg = tplRecRange(rec, setName, nm) || tplPrefixRange(key, setName, nm);      // 个人范围优先，其次前缀范围
                 let n;
                 if (_rg) {
                     let a = _rg[0], b = Math.min(_rg[1], N);
@@ -2773,27 +2823,69 @@
             const nProj = Object.values(t.by_set).reduce((a, v) => a + Object.keys(v).length, 0);
             return `${Object.keys(t.by_set).length} 套模板，${nProj} 条项目记录` + (t.ranges ? "，含循环范围" : "");
         }
+        function tplMemLabel(key) {
+            if (key.startsWith(TPL_PRE)) {
+                const pk = key.slice(TPL_PRE.length), r = tplPrefixRules()[pk] || {};
+                return { name: '【前缀】' + (r.name || pk), small: '（循环范围：' + tplRangeText(r.ranges) + '；以它开头的客户都生效）' };
+            }
+            const rec = tplState.store.records[key] || {};
+            const hasPre = tplRuleKeys().some(pk => key.startsWith(pk));
+            return { name: String(rec.name || key), small: '（' + tplMemStats(rec) + (hasPre ? '，含前缀范围' : '') + '）' };
+        }
 
+        const TPL_PRE = "\x00P:";          // 导出列表里“前缀范围”那几行的标记（和桌面版一样）
+        function tplRuleKeys() {
+            const rules = tplPrefixRules();
+            return Object.keys(rules).filter(pk => rules[pk] && rules[pk].ranges && Object.keys(rules[pk].ranges).some(sn => Object.keys(rules[pk].ranges[sn] || {}).length))
+                .sort((a, b) => { const x = String(rules[a].name || a), y = String(rules[b].name || b); return x < y ? -1 : (x > y ? 1 : 0); });
+        }
+        function tplMemNameOf(k) {
+            if (k.startsWith(TPL_PRE)) { const pk = k.slice(TPL_PRE.length), r = tplPrefixRules()[pk]; return (r && r.name) || pk; }
+            const rec = tplState.store.records[k];
+            return (rec && rec.name) || k;
+        }
         function tplBuildMemTxt(keys) {
             const recs = tplState.store.records;
+            const rules = tplPrefixRules();
+            const ruleKeys = tplRuleKeys();
+            const cKeys = keys.filter(k => !k.startsWith(TPL_PRE));
+            const sel = new Set(keys.filter(k => k.startsWith(TPL_PRE)).map(k => k.slice(TPL_PRE.length)));
+            for (const pk of ruleKeys) if (cKeys.some(c => c.startsWith(pk))) sel.add(pk);      // 勾选了以它开头的客户，前缀范围自动带上
             const out = {};
-            for (const k of keys) out[k] = tplRecForTransfer(recs[k]);
-            return JSON.stringify({ tag: TPL_MEM_TAG, version: 1, exported: tplNowStr(), records: out }, null, 1);
+            for (const k of cKeys) out[k] = tplRecForTransfer(recs[k]);
+            const payload = { tag: TPL_MEM_TAG, version: 1, exported: tplNowStr(), records: out };
+            const pKeys = ruleKeys.filter(pk => sel.has(pk));
+            if (pKeys.length) {
+                payload.prefix_ranges = {};
+                for (const pk of pKeys) {
+                    const r = rules[pk], rg = {};
+                    for (const sn of Object.keys(r.ranges || {})) { rg[sn] = {}; for (const pj of Object.keys(r.ranges[sn] || {})) rg[sn][pj] = Array.from(r.ranges[sn][pj]); }
+                    payload.prefix_ranges[pk] = { name: r.name || pk, ranges: rg };
+                }
+            }
+            return JSON.stringify(payload, null, 1);
         }
 
         function tplMemFileName(keys) {
-            const recs = tplState.store.records;
-            const names = keys.map(k => (recs[k] && recs[k].name) || k);
+            const names = keys.map(k => k.startsWith(TPL_PRE) ? '前缀' + tplMemNameOf(k) : tplMemNameOf(k));
             const d = new Date(), p = n => String(n).padStart(2, '0');
             const day = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
             const base = names.length <= 3 ? names.join('_') : names.length + '个客户';
             return `客户记忆_${base}_${day}.txt`.replace(/[\\/:*?"<>|]/g, '_');
         }
 
+        function tplRangeText(rg) {
+            return Object.keys(rg || {}).map(sn => Object.keys(rg[sn] || {}).map(pj => `${pj}${rg[sn][pj][0]}-${rg[sn][pj][1]}`).join("、")).filter(Boolean).join("、");
+        }
+        function tplCheckAB(ab) {
+            if (!Array.isArray(ab) || ab.length !== 2 || isNaN(parseInt(ab[0], 10)) || isNaN(parseInt(ab[1], 10))) throw new Error('循环范围格式不对');
+            return [parseInt(ab[0], 10), parseInt(ab[1], 10)];
+        }
+
         function tplImportMemTxt(d) {
-            // 只更新txt里这些客户的记忆（没有的新建，有的按项目覆盖），这台手机上其他客户的记忆不受影响
+            // 只更新txt里这些客户（和前缀范围），没有的新建，有的按项目覆盖；这台手机上其他客户的记忆不受影响
             const incoming = {};
-            for (const key of Object.keys(d.records)) {
+            for (const key of Object.keys(d.records || {})) {
                 const rec = d.records[key];
                 if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
                 const k = normCustomerKey(rec.name || key) || key;
@@ -2801,33 +2893,48 @@
                 if (rec.by_set !== undefined && (rec.by_set === null || typeof rec.by_set !== 'object' || Array.isArray(rec.by_set))) continue;
                 Object.defineProperty(incoming, k, { value: rec, writable: true, enumerable: true, configurable: true });
             }
-            const ks = Object.keys(incoming);
-            if (!ks.length) return { ok: false, msg: "这个txt里没有可导入的客户记忆。" };
+            const inPre = {};
+            const srcPre = (d.prefix_ranges && typeof d.prefix_ranges === 'object' && !Array.isArray(d.prefix_ranges)) ? d.prefix_ranges : {};
+            for (const pk0 of Object.keys(srcPre)) {
+                const pr = srcPre[pk0];
+                if (pr && typeof pr === 'object' && pr.ranges && typeof pr.ranges === 'object' && !Array.isArray(pr.ranges)) {
+                    const pk = normCustomerKey(pr.name || pk0) || pk0;
+                    if (pk) Object.defineProperty(inPre, pk, { value: pr, writable: true, enumerable: true, configurable: true });
+                }
+            }
+            const ks = Object.keys(incoming), pks = Object.keys(inPre);
+            if (!ks.length && !pks.length) return { ok: false, msg: "这个txt里没有可导入的客户记忆。" };
             const recs = tplState.store.records;
             const mySets = tplState.sets.map(s => s.name).filter(Boolean);
             const lines = [];
             let nNew = 0, nUpd = 0;
             const otherSets = [];
+            const noteSets = names => { for (const sn of names) if (!mySets.includes(sn) && !otherSets.includes(sn)) otherSets.push(sn); };
             for (const k of ks) {
                 const rec = incoming[k];
                 const nm = rec.name || k;
                 const bs = rec.by_set || {};
                 let detail = Object.keys(bs).map(sn => `【${sn}】` + Object.keys(bs[sn] || {}).map(pj => `${pj}${bs[sn][pj]}号`).join("、")).join("；") || "（无项目记录）";
-                if (rec.ranges) {
-                    detail += "；循环范围：" + Object.keys(rec.ranges).map(sn => Object.keys(rec.ranges[sn] || {}).map(pj => `${pj}${rec.ranges[sn][pj][0]}-${rec.ranges[sn][pj][1]}`).join("、")).join("、");
-                }
-                for (const sn of Object.keys(bs).concat(Object.keys(rec.ranges || {}))) {
-                    if (!mySets.includes(sn) && !otherSets.includes(sn)) otherSets.push(sn);
-                }
+                if (rec.ranges && Object.keys(rec.ranges).length) detail += "；循环范围：" + tplRangeText(rec.ranges);
+                noteSets(Object.keys(bs).concat(Object.keys(rec.ranges || {})));
                 const has = _hasOwn(recs, k);
                 if (has) nUpd++; else nNew++;
                 lines.push(`${nm}（${has ? '这台手机已有，按项目覆盖' : '新客户，直接新建'}）：${detail}`);
             }
+            for (const pk of pks) {
+                const pr = inPre[pk];
+                noteSets(Object.keys(pr.ranges || {}));
+                lines.push(`【前缀】${pr.name || pk}（以它开头的客户都生效）：` + Object.keys(pr.ranges || {}).map(sn => Object.keys(pr.ranges[sn] || {}).map(pj => `【${sn}】${pj}${(pr.ranges[sn][pj] || [])[0]}-${(pr.ranges[sn][pj] || [])[1]}`).join("、")).filter(Boolean).join("、"));
+            }
             let msg = `共 ${ks.length} 个客户：新建 ${nNew} 个，更新 ${nUpd} 个。\n这台手机上其他客户的记忆不受影响。`;
+            if (pks.length) msg += `\n同时导入前缀循环范围 ${pks.length} 条（同一个前缀、同一个项目的范围按txt里的覆盖，其他不动）。`;
             if (otherSets.length) msg += `\n\n注意：txt里有当前没选用的模板名：${otherSets.sort().join('、')}。记忆会照样导入，等选用同名模板时生效。`;
             if (!confirm(msg + "\n\n" + lines.join("\n") + "\n\n确定导入吗？")) return { ok: false, msg: "已取消导入，现有记忆没有改动。" };
             const backup = {};
             for (const k of ks) backup[k] = _hasOwn(recs, k) ? recs[k] : null;
+            const rules = tplPrefixRules();
+            const backupP = {};
+            for (const pk of pks) backupP[pk] = _hasOwn(rules, pk) ? JSON.parse(JSON.stringify(rules[pk])) : null;
             try {
                 for (const k of ks) {
                     const rec = incoming[k];
@@ -2848,19 +2955,39 @@
                         if (dd && typeof dd === 'object' && !Array.isArray(dd)) {
                             if (!base.ranges) base.ranges = {};
                             if (!base.ranges[sn]) base.ranges[sn] = {};
-                            for (const pj of Object.keys(dd)) {
-                                const ab = dd[pj];
-                                if (!Array.isArray(ab) || ab.length !== 2 || isNaN(parseInt(ab[0], 10)) || isNaN(parseInt(ab[1], 10))) throw new Error('循环范围格式不对');
-                                base.ranges[sn][pj] = [parseInt(ab[0], 10), parseInt(ab[1], 10)];
-                            }
+                            for (const pj of Object.keys(dd)) base.ranges[sn][pj] = tplCheckAB(dd[pj]);
                         }
                     }
                     base.name = (cur && cur.name) || rec.name || k;
                     base.time = tplNowStr();
                     tplSetRec(k, base);
                 }
+                for (const pk of pks) {
+                    const pr = inPre[pk];
+                    let cur = _hasOwn(rules, pk) ? rules[pk] : null;
+                    if (!cur) {
+                        cur = { name: pr.name || pk, ranges: {} };
+                        Object.defineProperty(rules, pk, { value: cur, writable: true, enumerable: true, configurable: true });
+                    }
+                    if (!cur.ranges) cur.ranges = {};
+                    for (const sn of Object.keys(pr.ranges || {})) {
+                        const dd = pr.ranges[sn];
+                        if (dd && typeof dd === 'object' && !Array.isArray(dd)) {
+                            for (const pj of Object.keys(dd)) {
+                                const ab = tplCheckAB(dd[pj]);
+                                const old = tplRangeKey(cur, sn, pj);          // 同一个项目只留一条
+                                if (old && cur.ranges[sn]) delete cur.ranges[sn][old];
+                                if (!cur.ranges[sn]) cur.ranges[sn] = {};
+                                cur.ranges[sn][pj] = ab;
+                            }
+                        }
+                    }
+                }
             } catch (e) {
-                for (const k of ks) {                   // 出错就整体还原，不留下半截记忆
+                for (const pk of pks) {                 // 出错就整体还原，不留下半截记忆
+                    if (backupP[pk] === null) delete rules[pk]; else Object.defineProperty(rules, pk, { value: backupP[pk], writable: true, enumerable: true, configurable: true });
+                }
+                for (const k of ks) {
                     if (backup[k] === null) delete recs[k]; else tplSetRec(k, backup[k]);
                 }
                 return { ok: false, msg: "txt里的内容格式不对，已取消导入，现有记忆没有改动：" + e.message };
@@ -2868,7 +2995,7 @@
             tplSave();
             tplPending = null;
             tplRefreshUI();
-            return { ok: true, msg: `已导入 ${ks.length} 个客户的记忆（新建 ${nNew}，更新 ${nUpd}）：` + ks.map(k => incoming[k].name || k).join("、") };
+            return { ok: true, msg: `已导入 ${ks.length} 个客户的记忆（新建 ${nNew}，更新 ${nUpd}）` + (pks.length ? `，含 ${pks.length} 条前缀循环范围` : '') + "：" + ks.map(k => incoming[k].name || k).concat(pks.map(pk => '前缀' + (inPre[pk].name || pk))).join("、") };
         }
 
         function tplImportText(text) {
@@ -2876,7 +3003,7 @@
             if (!text) return { ok: false, msg: "没有内容可导入，请先把电脑上生成的模板数据粘贴进来。" };
             let d = null;
             try { d = JSON.parse(text); } catch (e) { d = null; }
-            if (d && typeof d === 'object' && !Array.isArray(d) && d.tag === TPL_MEM_TAG && d.records && typeof d.records === 'object' && !Array.isArray(d.records)) {
+            if (d && typeof d === 'object' && !Array.isArray(d) && d.tag === TPL_MEM_TAG && ((d.records && typeof d.records === 'object' && !Array.isArray(d.records)) || (d.prefix_ranges && typeof d.prefix_ranges === 'object'))) {
                 return tplImportMemTxt(d);       // 电脑“导出记忆txt”生成的文件：只合并里面的客户，绝不替换整个记忆
             }
             const notes = [];
@@ -2894,6 +3021,10 @@
                         return { root: root, name: name, counts: old ? Object.assign({}, old.counts) : {} };
                     });
                     notes.push("这份数据里没有模板数量，请再用“导出模板数据”小工具生成带数量的数据导入。");
+                }
+                if (!(d.prefix_ranges && typeof d.prefix_ranges === 'object') && tplState.store.prefix_ranges && Object.keys(tplState.store.prefix_ranges).length) {
+                    store.prefix_ranges = tplState.store.prefix_ranges;          // 旧版导出小工具不带前缀范围：沿用手机上已有的，不丢
+                    notes.push("这份数据里没有前缀循环范围（请用新版“导出模板数据.py”），手机上原有的前缀范围已保留。");
                 }
                 tplState.store = store;
                 tplState.sets = sets;
@@ -2926,6 +3057,9 @@
                 active_set: s.active_set,
                 mode: s.mode,
                 records: s.records,
+                prefix_ranges: tplPrefixRules(),
+                ae_path: s.ae_path || "",
+                caishen: s.caishen || {},
                 web_template_sets: tplState.sets.map(x => ({ root: x.root, name: x.name, counts: x.counts }))
             }, null, 1);
         }
@@ -2994,21 +3128,20 @@
         let tplMemSel = new Set();
         function tplMemAllKeys() {
             const recs = tplState.store.records;
-            return Object.keys(recs).sort((a, b) => {
+            const c = Object.keys(recs).sort((a, b) => {
                 const x = String((recs[a] && recs[a].name) || a), y = String((recs[b] && recs[b].name) || b);
                 return x < y ? -1 : (x > y ? 1 : 0);
             });
+            return c.concat(tplRuleKeys().map(pk => TPL_PRE + pk));
         }
         function tplMemRebuild() {
-            const recs = tplState.store.records;
             const ts = document.getElementById('tplMemSearch').value.trim().toLowerCase().split(/[\s,，、;；]+/).filter(Boolean);
             const list = document.getElementById('tplMemList');
             list.innerHTML = '';
             let shown = 0;
             for (const key of tplMemAllKeys()) {
-                const rec = recs[key] || {};
-                const nm = String(rec.name || key);
-                const hay = (nm + ' ' + key).toLowerCase();
+                const lb = tplMemLabel(key);
+                const hay = (lb.name + ' ' + key).toLowerCase();
                 if (ts.length && !ts.some(t => hay.includes(t))) continue;
                 shown++;
                 const lab = document.createElement('label');
@@ -3021,9 +3154,9 @@
                     tplMemRefreshSel();
                 });
                 const sp = document.createElement('span');
-                sp.textContent = nm;
+                sp.textContent = lb.name;
                 const sm = document.createElement('small');
-                sm.textContent = '（' + tplMemStats(rec) + '）';
+                sm.textContent = lb.small;
                 sp.appendChild(sm);
                 lab.appendChild(cb); lab.appendChild(sp);
                 list.appendChild(lab);
@@ -3032,10 +3165,9 @@
             tplMemRefreshSel();
         }
         function tplMemRefreshSel() {
-            const recs = tplState.store.records;
             const keys = tplMemAllKeys().filter(k => tplMemSel.has(k));
             document.getElementById('tplMemSelInfo').textContent = keys.length
-                ? `已勾选 ${keys.length} 个：` + keys.map(k => (recs[k] && recs[k].name) || k).join('、')
+                ? `已勾选 ${keys.length} 个：` + keys.map(k => k.startsWith(TPL_PRE) ? '前缀' + tplMemNameOf(k) : tplMemNameOf(k)).join('、')
                 : '还没有勾选客户';
         }
         function tplMemVisible(state) {
@@ -3046,7 +3178,7 @@
         }
         function tplCloseMem() { document.getElementById('tplMemModal').style.display = 'none'; }
         function tplOpenMemExport() {
-            if (!Object.keys(tplState.store.records).length) { alert('当前没有任何客户的模板记忆可以导出。'); return; }
+            if (!tplMemAllKeys().length) { alert('当前没有任何客户的模板记忆可以导出。'); return; }
             tplMemSel = new Set();
             const cur = document.getElementById('tplCustomer').value.trim();
             document.getElementById('tplMemSearch').value = cur;
@@ -3056,10 +3188,12 @@
         function tplMemDoShare() {
             const keys = tplMemSelectedKeys();
             if (!keys.length) { alert('请至少勾选一个客户。'); return; }
-            const recs = tplState.store.records;
-            const names = keys.map(k => (recs[k] && recs[k].name) || k);
+            const names = keys.map(k => k.startsWith(TPL_PRE) ? '前缀' + tplMemNameOf(k) : tplMemNameOf(k));
+            const nPre = JSON.parse(tplBuildMemTxt(keys)).prefix_ranges;
+            const nP = nPre ? Object.keys(nPre).length : 0;
+            const nC = keys.filter(k => !k.startsWith(TPL_PRE)).length;
             tplShareTextFile(tplBuildMemTxt(keys), tplMemFileName(keys), function () {
-                tplSetStatus(`状态：已导出 ${keys.length} 个客户的记忆：` + names.join('、'));
+                tplSetStatus(`状态：已导出 ${nC} 个客户的记忆` + (nP ? `（含 ${nP} 条前缀循环范围）` : '') + '：' + names.join('、'));
             });
         }
         function tplMemDoCopy() {
