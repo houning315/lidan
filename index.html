@@ -178,6 +178,47 @@
         td { white-space: pre; }
         td.name-warn { color: #ffd60a; font-weight: bold; }
 
+        /* ---------- 模板指定列记忆 ---------- */
+        .tpl-title { font-size: 14px; color: var(--gold); font-weight: bold; letter-spacing: 1px; margin-bottom: 10px; }
+        .tpl-radios { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; }
+        .tpl-radios label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: bold; color: var(--text-main); cursor: pointer; }
+        .tpl-radios input[type=radio] { accent-color: var(--gold); width: 16px; height: 16px; }
+        .tpl-sets { display: flex; gap: 8px; margin-bottom: 6px; }
+        .tpl-set-btn { flex: 1; width: auto; padding: 8px 6px; font-size: 13px; background: transparent; color: var(--gold); border: 1px solid #8a6d3b; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tpl-set-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+        .tpl-set-btn:disabled { color: #5a5a5a; border-color: #3a3a3a; cursor: default; }
+        .tpl-infos { display: flex; gap: 8px; margin-bottom: 10px; }
+        .tpl-info { flex: 1; font-size: 11px; color: var(--gold); text-align: center; cursor: pointer; min-width: 0; }
+        .tpl-info.empty { color: #8a6d3b; }
+        .tpl-cust { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .tpl-cust label { font-size: 13px; font-weight: bold; color: var(--gold); white-space: nowrap; }
+        .tpl-input { flex: 1; min-width: 0; padding: 9px 10px; background: rgba(0,0,0,0.5); border: 1px solid #8a6d3b; border-radius: 6px; color: var(--text-main); font-size: 15px; outline: none; }
+        .tpl-input:focus { border-color: var(--gold); }
+        .tpl-more { border-top: 1px solid var(--border-color); padding-top: 10px; }
+        .tpl-more summary { font-size: 13px; font-weight: bold; color: var(--gold); cursor: pointer; padding: 2px 0 8px; }
+        .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn-tpl { padding: 10px 6px; font-size: 13px; background: transparent; color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; }
+        .btn-tpl.green { background: #2e7d32; color: #fff; border: none; }
+        .btn-tpl.yellow { background: #ffd400; color: #000; border: none; grid-column: 1 / -1; }
+        .tpl-help { font-size: 11px; color: var(--text-muted); line-height: 1.6; margin-top: 10px; }
+        .tpl-memrow { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin-bottom: 10px; }
+        .btn-tpl.gold { background: var(--gold); color: #000; border: none; font-weight: bold; }
+        .tpl-mem-count { font-size: 12px; color: var(--text-muted); margin: 8px 0 4px; }
+        .tpl-mem-list { max-height: 34vh; overflow-y: auto; border: 1px solid #5a4a2a; border-radius: 6px; padding: 4px 8px; margin-bottom: 8px; background: rgba(0,0,0,0.35); }
+        .tpl-mem-row { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; font-size: 14px; color: var(--text-main); border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+        .tpl-mem-row:last-child { border-bottom: none; }
+        .tpl-mem-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gold); flex: none; }
+        .tpl-mem-row small { color: var(--text-muted); font-size: 11px; margin-left: 4px; }
+        .tpl-mem-sel { font-size: 12px; color: var(--gold); line-height: 1.5; margin-bottom: 10px; word-break: break-all; }
+        .tpl-mem-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+        .tpl-mem-tools button { flex: 1; padding: 7px 4px; font-size: 12px; background: transparent; color: var(--gold); border: 1px solid #8a6d3b; border-radius: 6px; }
+        .tpl-mem-info { font-size: 11px; color: #8a6d3b; text-align: right; margin-top: 6px; }
+        .modal-wide { width: 92%; max-width: 440px; max-height: 92vh; overflow-y: auto; }
+        .modal-textarea { height: 230px; font-size: 12px; margin-bottom: 10px; text-align: left; }
+        .file-pick { display: inline-block; font-size: 12px; color: var(--gold); margin-bottom: 12px; }
+        .file-pick input { font-size: 12px; color: var(--text-muted); max-width: 100%; }
+
+        td.over-cell { background: rgba(255, 196, 0, 0.33) !important; }
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -221,6 +262,43 @@
         <div style="font-size: 11px; color: #8a6d3b; margin-top: 4px;">红色文字 = 系统提取到的审核外信息；点击表格内容可直接修改；名称变黄 = 字数超限</div>
     </div>
 
+    <div class="glass-panel" id="tplPanel">
+        <div class="tpl-title">模板指定列记忆</div>
+        <div class="tpl-radios">
+            <label><input type="radio" name="tplMode" id="tplModeOff" checked> 不指定模板理单</label>
+            <label><input type="radio" name="tplMode" id="tplModeOn"> 按记忆指定模板号</label>
+        </div>
+        <div class="tpl-sets">
+            <button type="button" class="tpl-set-btn" id="tplSetBtn0">模板1</button>
+            <button type="button" class="tpl-set-btn" id="tplSetBtn1">模板2</button>
+        </div>
+        <div class="tpl-infos">
+            <div class="tpl-info empty" id="tplInfo0">模板1：未导入</div>
+            <div class="tpl-info empty" id="tplInfo1">模板2：未导入</div>
+        </div>
+        <div class="tpl-cust">
+            <label for="tplCustomer">客户csv名称</label>
+            <input type="text" id="tplCustomer" class="tpl-input" placeholder="输入客户名称" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="tpl-memrow">
+            <button type="button" class="btn-tpl gold" onclick="tplOpenMemExport()">导出客户记忆txt（给电脑导入）</button>
+            <button type="button" class="btn-tpl" onclick="tplOpenMemImport()">导入电脑模板+记忆</button>
+        </div>
+        <details class="tpl-more" id="tplMore">
+            <summary>模板数据管理（电脑 ⇄ 网页）</summary>
+            <div class="tpl-grid">
+                <button type="button" class="btn-tpl" onclick="tplOpenImport()">导入电脑模板数据</button>
+                <button type="button" class="btn-tpl" onclick="tplOpenExport()">导出模板记忆（复制回电脑）</button>
+                <button type="button" class="btn-tpl" onclick="document.getElementById('tplCsvFile').click()">浏览导入csv</button>
+                <button type="button" class="btn-tpl green" onclick="tplUpdateMemoryFromCsv()">更新记忆</button>
+                <button type="button" class="btn-tpl yellow" onclick="tplCopyMemoryFromSet()">模板复制记忆</button>
+            </div>
+            <div class="tpl-help">网页无法直接读取电脑文件夹：先在电脑上用“导出模板数据”小工具生成数据，粘贴到“导入电脑模板数据”即可（数据会记在本手机浏览器里）。用完后点“导出模板记忆”，复制回电脑的 理单模板记忆.json 保持两边同步。</div>
+            <div class="tpl-mem-info" id="tplMemInfo">已记忆客户：0 个</div>
+        </details>
+        <input type="file" id="tplCsvFile" accept=".csv,text/csv,text/plain" style="display:none" />
+    </div>
+
     <div class="glass-panel">
         <textarea id="inputArea" placeholder="请在此粘贴订单内容..."></textarea>
         <div class="action-buttons">
@@ -236,7 +314,7 @@
         <table id="resultTable">
             <thead>
                 <tr>
-                    <th>名称</th><th>指定</th><th>农历</th><th>年历</th><th>姓名</th><th>性别</th><th>属相</th><th>年龄</th><th>年</th><th>月</th><th>日</th><th>时辰</th><th>其他</th><th>小人</th>
+                    <th>名称</th><th>指定</th><th>农历</th><th>年历</th><th>姓名</th><th>性别</th><th>属相</th><th>年龄</th><th>年</th><th>月</th><th>日</th><th>时辰</th><th>其他</th><th>编号</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
@@ -253,6 +331,38 @@
                 <button class="btn-modal-cancel" onclick="closeShareModal()">取消</button>
                 <button class="btn-modal-confirm" onclick="confirmShareToWeChat()">确认导出并分享</button>
             </div>
+        </div>
+    </div>
+
+    <div id="tplMemModal" class="modal-overlay" style="display: none;">
+        <div class="modal-box modal-wide glass-panel">
+            <div class="modal-title">导出客户记忆txt</div>
+            <div class="modal-subtitle">勾选要导出的客户（可多选；换关键字搜索，之前勾选的不会丢）。导出的txt，在电脑版点“导入记忆txt”选择即可。</div>
+            <input type="text" id="tplMemSearch" class="tpl-input" style="width:100%;box-sizing:border-box" placeholder="输入客户名筛选，如 1098；可输入多个，用空格或逗号隔开" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <div class="tpl-mem-count" id="tplMemCount"></div>
+            <div class="tpl-mem-list" id="tplMemList"></div>
+            <div class="tpl-mem-tools">
+                <button type="button" onclick="tplMemVisible(true)">全选(当前显示)</button>
+                <button type="button" onclick="tplMemVisible(false)">全不选(当前显示)</button>
+                <button type="button" onclick="tplMemSel = new Set(); tplMemRebuild();">清空已选</button>
+            </div>
+            <div class="tpl-mem-sel" id="tplMemSelInfo"></div>
+            <textarea id="tplMemCopyBuf" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;opacity:0" tabindex="-1" aria-hidden="true"></textarea>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal-cancel" onclick="tplCloseMem()">关闭</button>
+                <button type="button" class="btn-modal-cancel" onclick="tplMemDoCopy()">复制内容</button>
+                <button type="button" class="btn-modal-confirm" onclick="tplMemDoShare()">分享txt文件</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tplDataModal" class="modal-overlay" style="display: none;">
+        <div class="modal-box modal-wide glass-panel">
+            <div class="modal-title" id="tplDataTitle"></div>
+            <div class="modal-subtitle" id="tplDataSub"></div>
+            <textarea id="tplDataText" class="modal-textarea" spellcheck="false"></textarea>
+            <div id="tplDataFileRow"><label class="file-pick">选择文件：<input type="file" id="tplDataFile" accept=".txt,.json,text/plain,application/json" /></label></div>
+            <div class="modal-buttons" id="tplDataBtns"></div>
         </div>
     </div>
 
@@ -313,9 +423,9 @@
         const KEYWORDS = {
             "化太岁": ["化解太岁", "化解太歲", "化解太岁符", "化解太歲符", "化双太岁", "化双份太岁", "化太岁双份", "化太岁两份", "太岁双份", "太岁两份", "双份太岁", "化太岁", "太岁", "化太歲", "太歲", "化太岁符", "太岁符", "化太歲符", "太歲符", "犯太岁", "犯太歲", "犯双太岁", "犯双份太岁", "犯太岁双份", "犯太岁两份", "犯太岁二份", "犯太岁双份", "犯太岁一份", "犯太歲一份"],
             "清水寺": ["清水寺", "清水廟", "清水庙", "清水寺符", "清水庙符", "清水廟符"],
-            "补财库": ["补财库", "補財庫", "财库", "財庫", "补财库符", "補財庫符", "财库符", "財庫符", "财库桶", "財庫桶", "补财库桶", "補財庫桶", "补财桶", "補財桶", "补财筒", "補財筒", "财库筒", "財庫筒", "补财库筒", "補財庫筒", "补财", "補財", "补财符", "補財符"],
-            "消灾": ["北斗经消灾", "北斗經消災", "北斗经消灾符", "北斗經消災符", "北斗消灾", "北斗消灾符", "北斗消灾福", "北斗消災", "北斗消災符", "北斗消災福", "北斗", "消灾", "消灾符", "消灾福", "消災", "消災符", "消災福", "化凶星", "化解凶星", "化解兇星", "化兇星", "化凶星符", "化解凶星符", "化解兇星符", "化兇星符"],
-            "健康": ["接健康符", "接健康福", "接健康桶", "接健康筒", "接健康", "健康福", "健康符", "健康桶", "健康筒", "健康"],
+            "补财库": ["皇恩寺财富桶", "补财库", "補財庫", "财库", "財庫", "补财库符", "補財庫符", "财库符", "財庫符", "财库桶", "財庫桶", "补财库桶", "補財庫桶", "补财桶", "補財桶", "补财筒", "補財筒", "财库筒", "財庫筒", "补财库筒", "補財庫筒", "补财", "補財", "补财符", "補財符"],
+            "消灾": ["北斗经消灾", "北斗經消災", "北斗经消灾符", "北斗經消災符", "北斗消灾", "北斗消灾符", "北斗消灾福", "北斗消災", "北斗消災符", "北斗消災福", "北斗", "消灾", "消灾符", "消灾福", "消災", "消災符", "消災福", "化凶星", "化解凶星", "化解兇星", "化兇星", "化凶星符", "化解凶星符", "化解兇星符", "化兇星符", "凶星", "兇星", "凶星符", "兇星符", "凶星福", "兇星福"],
+            "健康": ["求健康", "接健康符", "接健康福", "接健康桶", "接健康筒", "接健康", "健康福", "健康符", "健康桶", "健康筒", "健康"],
             "接贵人": ["接贵人", "贵人", "迎贵人", "接貴人", "貴人", "迎貴人", "接贵人符", "贵人符", "迎贵人符", "接貴人符", "貴人符", "迎貴人符", "请贵人", "請貴人", "请貴人", "請贵人", "请贵人符", "請貴人符", "请貴人符", "請贵人符"],
             "学业": ["学业事业符", "學業事業符", "学业符", "事业符", "学业", "事业", "學業符", "事業符", "學業", "事業"],
             "爱情": ["爱情符", "爱情桶", "爱情筒", "爱情", "愛情符", "愛情桶", "愛情筒", "愛情"],
@@ -335,7 +445,7 @@
         const QINGSHUI_KEYS_RAW = ["清水寺健康符", "清水寺健康", "清水寺健康", "清水健康", "清水健康", "清水廟健康符", "清水廟健康", "清水廟健康", "清水庙健康符", "清水庙健康", "清水庙健康", "清水寺", "清水廟", "清水庙"];
         const LABELS_PERSON = ["皇恩寺", "是", "吉时", "吉", "性别", "性别", "属性", "屬性", "属相", "屬相", "生肖", "属", "屬", "出生年月日阳历", "出生年月日阴历", "出生年月日新历", "出生年月日国历", "出生年月日", "出生年月", "出生日期", "出生年", "生日", "年月日", "年月", "日期", "阳历生辰", "阴历生辰", "农历生辰", "新历生辰", "国历生辰", "生辰", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "岁数", "名字", "姓名", "真实姓名", "真實姓名", "名称", "名稱", "客户", "客戶", "时辰", "時間", "时间", "阳历", "陽曆", "号", "资料", "資料", "客户信息", "客戶信息", "男女", "项目", "女性", "男性", "女士", "男士", "女孩子", "男孩子", "女生", "男生", "女孩", "男孩"];
         const LABELS_XIAOREN = ["皇恩寺", "是", "吉时", "吉", "性别", "属性", "屬性", "属相", "屬相", "生肖", "属", "屬", "出生年月日阳历", "出生年月日阴历", "出生年月日新历", "出生年月日国历", "出生年月日", "出生年月", "出生日期", "出生年", "生日", "年月日", "年月", "日期", "阳历生辰", "阴历生辰", "农历生辰", "新历生辰", "国历生辰", "生辰", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "岁数", "名字", "姓名", "真实姓名", "真實姓名", "名称", "名稱", "客户", "客戶", "时辰", "時間", "时间", "阳历", "陽曆", "号", "资料", "資料", "客户信息", "客戶信息", "男女", "女性", "男性", "女士", "男士", "女孩子", "男孩子", "女生", "男生", "女孩", "男孩"];
-        const LENGTH_RULES = [["接贵人", [[4, 22]]], ["健康", [[4, 22]]], ["爱情", [[4, 22]]], ["学业", [[4, 22]]], ["补财库", [[4, 22]]], ["消灾", [[5, 8], [6, 8]]], ["化太岁", [[12, 8]]], ["龙莲太岁", [[12, 8]]]];
+        const LENGTH_RULES = [["接贵人", [[4, 22]]], ["健康", [[4, 22]]], ["爱情", [[4, 22]]], ["学业", [[4, 22]]], ["补财库", [[4, 22]]], ["消灾", [[4, 9], [5, 9], [6, 8]]], ["化太岁", [[12, 8]]], ["龙莲太岁", [[12, 8]]]];
 
         // 【龙莲太岁】龙莲寺 / 龙莲寺化太岁 / 龙莲寺犯太岁 / 龙莲寺太岁 都判断为龙莲太岁（填表规则同化太岁）
         const LONGLIAN_KEYS = _byLenDesc(LONGLIAN_KEYS_RAW);
@@ -444,10 +554,32 @@
             return out.join("\n");
         }
 
+        // 【动词+数量+个+项目名】化2个太岁=化太岁两份、接2个贵人=接贵人两份（其他项目同理：踩2个小人、补2个财库……）
+        const _VQ_VERBS = "化接迎请請犯补補送踩放";
+        let _VQ_RE = null, _VQ_KEYS = null;
+        function _verbQtyFix(s) {
+            if (_VQ_RE === null) {
+                _VQ_KEYS = new Set(ALL_PRODUCT_KEYWORDS.filter(k => k.length >= 2 && _VQ_VERBS.includes(k[0])));
+                const nouns = _byLenDesc(_uniq(Array.from(_VQ_KEYS, k => k.slice(1))));
+                _VQ_RE = _rc("([" + _VQ_VERBS + "])[ \\t]*([一二两三四五六七八九十双雙]{1,2}|\\d{1,2})[ \\t]*(个|份|位|桶)[ \\t]*(" + nouns.map(escapeRegExp).join("|") + ")", 'g');
+            }
+            let any = false;
+            for (const v of _VQ_VERBS) { if (s.includes(v)) { any = true; break; } }
+            if (!any) return s;
+            return s.replace(_VQ_RE, (m0, g1, g2, g3, g4) => {
+                const key = g1 + g4;
+                if (!_VQ_KEYS.has(key)) return m0;
+                const unit = (g3 === "桶" || g3 === "位") ? g3 : "份";
+                return key + g2 + unit;
+            });
+        }
+
         function stripNumberEmoji(s) {
             s = _emojiDigitQty(s);
+            s = _verbQtyFix(s);
             s = _mdyFix(s);
             s = _yearShuFix(s);
+            s = s.replace(/(兔|猴)子/g, "$1");     // “兔子/猴子”就是属相兔/猴，里面的“子”不是子时，也不留在红字里
             s = s.replace(/委托人?|代请|代請|代拜|选填|選填/g, " ");
             s = _replAll(s, "出生于", "出生年月日");
             s = _stripQifu(s);
@@ -455,7 +587,7 @@
             s = s.replace(EMOJI_RE, " ");
             // 【隐形方向符还原】RLO(U+202E)…PDF(U+202C)：按显示顺序还原，再删掉所有隐形字符
             s = s.replace(/‮([^‬]*)(?:‬|$)/g, (m0, g1) => Array.from(g1).reverse().join(''));
-            s = s.replace(/[​-‏‪-‮⁠-⁩﻿͏]/g, "");
+            s = s.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u034f\u00ad\u061c\u180e\u115f\u1160\u3164\uffa0\ufe00-\ufe0e]/g, "");   // 隐形字符（含软连字符、填充符、变体选择符）
             // 【提供自动忽略】提供姓名=姓名，提供生日=生日
             s = _replAll(s, "提供", " ");
             return s;
@@ -556,6 +688,16 @@
             return inherited.map(p => (FANGYU_LIKE.includes(p.type) || p.type === '清水寺' || p.type === '龙莲太岁') ? p : Object.assign({}, p, { qty: q }));
         }
 
+        // 项目写在同一段开头（如“化太岁”+下一行客户），客户信息后面单独写了“(2份)”时：只对这一位客户把份数改成N
+        function tailQtyOwnProducts(block, cur) {
+            if (cur.length !== 1 || FANGYU_LIKE.includes(cur[0].type) || cur[0].type === '清水寺' || cur[0].type === '龙莲太岁') return cur;
+            if (!block.trim().includes("\n")) return cur;
+            const ms = Array.from(block.matchAll(_rc(_BLOCK_TAIL_QTY_SRC, 'g'))).map(m => m[1]);
+            const pm = Array.from(block.matchAll(_rc(String.raw`[（(][ \t]*([一二两三四五六七八九十]|十[一二三四五六七八九]?|\d{1,2})[ \t]*份[ \t]*[）)]`, 'g'))).map(m => m[1]);
+            if (ms.length !== 1 || pm.length !== 1) return cur;     // 只认括号里单独写的“(2份)”，且整段只有这一个份数
+            return [Object.assign({}, cur[0], { qty: formatQty(pm[0]) })];
+        }
+
         function formatQty(q) {
             if (!q) return "一份";
             let num_str = String(q).trim();
@@ -610,7 +752,7 @@
                         const qty = p_type === '放鱼' ? "两桶" : "两份";
                         products.push({ type: p_type, qty: qty });
                     } else {
-                        const regex = _rc(String.raw`${PREFIX_QTY_PATTERN}${escapeRegExp(key)}[！!❗]*\s*(各)?\s*(?:(?![+＋➕✖✕✗✘＊⨯]\s*[0-9一二两三四五六七八九十双雙]+\s*(?:份|桶|位|个)?\s*(?:${_PRODUCT_ALT}))${_MULT_SIGNS}?\s*([0-9一二两三四五六七八九十双雙]+))?\s*${_UNIT_TAIL}?[！!❗]*`, 'g');
+                        const regex = _rc(String.raw`${PREFIX_QTY_PATTERN}${escapeRegExp(key)}(?:[)）\]】」』](?=\s*[0-9一二两三四五六七八九十双雙]+\s*(?:份|桶|位|个)))?[！!❗]*\s*(各)?\s*(?:(?![+＋➕✖✕✗✘＊⨯]\s*[0-9一二两三四五六七八九十双雙]+\s*(?:份|桶|位|个)?\s*(?:方\s*)?(?:${_PRODUCT_ALT}))${_MULT_SIGNS}?\s*([0-9一二两三四五六七八九十双雙]+))?\s*${_UNIT_TAIL}?[！!❗]*`, 'g');
                         for (const match of scanText.matchAll(regex)) {
                             const qty_str = match[4] || match[1] || match[2];
                             let fmt_qty = formatQty(qty_str);
@@ -694,13 +836,28 @@
             });
         }
 
+        // 【姓名紧贴时间】“1996.4.24 18:05刘雯雯 鼠”：时间后面直接连着姓名，姓名被当成“05刘雯雯”而识别不出。
+        const _TIME_STUCK_SRC = String.raw`(\d{1,2}[:：]\d{2})(?=[一-龥])`;
+        const _TIME_SUFFIX_STOP = ["左右", "前后", "前後", "之间", "之間", "以后", "以後", "以前", "之前", "之后", "之後", "出生", "生人", "生的", "许", "整", "钟", "鐘", "分钟", "分鐘"];
+        // 【8位纯数字日期紧贴姓名】“20141205肖平宇 男 13岁”：年月日连成 8 位数字、后面直接连着姓名时，补一个空格再识别
+        const _DATE8_GLUE_SRC = String.raw`(?<![0-9])((?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?=[一-龥])(?![年月日号號岁歲时時点點分秒周属屬男女农農阴陰阳陽生])(?![子丑寅卯辰巳午未申酉戌亥][时時])`;
+
         function extractPersonInfo(text, keepType) {
+            text = text.replace(_rc(_DATE8_GLUE_SRC, 'g'), '$1 ');
             const info = _extractPersonInfoCore(text, keepType);
             if (info.name === "") {
                 const joined = _joinSplitNames(text);
                 if (joined !== text) {
                     const info2 = _extractPersonInfoCore(joined, keepType);
                     if (info2.name !== "") return info2;
+                }
+            }
+            if (info.name === "") {
+                const spaced = text.replace(_rc(_TIME_STUCK_SRC, 'g'), '$1 ');
+                if (spaced !== text) {
+                    const info3 = _extractPersonInfoCore(spaced, keepType);
+                    const _n3 = info3.name;
+                    if (_n3 !== "" && !_TIME_WORD_HEAD_RE.test(_n3) && !_TIME_SUFFIX_STOP.some(w => _n3.startsWith(w))) return info3;
                 }
             }
             return info;
@@ -736,10 +893,10 @@
             return _rc(String.raw`${PREFIX_QTY_NO_CAPTURE}(双|雙)?[！!❗]*${safeKey}[！!❗]*\s*(?:各)?\s*(?:${_MULT_SIGNS}?\s*(?!\d{4})[0-9一二两三四五六七八九十双雙]+(?![0-9一二两三四五六七八九十双雙]*年))?\s*${_UNIT_TAIL}?[！!❗]*`, 'g');
         }
         function _kwRegexXiaoren(safeKey) {
-            return _rc(String.raw`${PREFIX_QTY_NO_CAPTURE}(双|雙)?[！!❗]*${safeKey}[！!❗]*\s*(?:各)?\s*(?:${_MULT_SIGNS}?\s*[0-9一二两三四五六七八九十双雙]+)?\s*${_UNIT_TAIL}?[！!❗]*`, 'g');
+            return _rc(String.raw`${PREFIX_QTY_NO_CAPTURE}(双|雙)?[！!❗]*${safeKey}[！!❗]*\s*(?:各)?\s*(?:${_MULT_SIGNS}?\s*(?!\d{4})[0-9一二两三四五六七八九十双雙]+(?![0-9一二两三四五六七八九十双雙]*年))?\s*${_UNIT_TAIL}?[！!❗]*`, 'g');
         }
 
-        const _DELIMITERS = String.raw` \n\r\t\xA0,.\(\)（），：:;；。+＋!！、/／`;
+        const _DELIMITERS = String.raw` \n\r\t\xA0,.\(\)（），：:;；。+＋!！、/／【】〖〗\[\]`;   // 【】[]也算分隔：“化太岁】龙丹”里的姓名不会被项目词连带吞掉
         const _NAME_LABELS_ONLY = ["名字", "姓名", "真实姓名", "真實姓名", "客户", "客戶"];
 
         function _extractPersonInfoCore(text, keepType) {
@@ -827,7 +984,9 @@
             if (!name && _shuFallback) name = _shuFallback;
             const textWithoutName = !name ? text : _replAll(text, name, "____");
             let zodiac = "";
-            for (const z of ZODIACS) { if (textWithoutName.includes(z)) { zodiac = z; break; } }
+            let _textForZodiac = textWithoutName;
+            for (const lk of LONGLIAN_KEYS) { if (_textForZodiac.includes(lk)) _textForZodiac = _replAll(_textForZodiac, lk, " "); }   // “龙莲寺太岁”的“龙”是寺名，不能当成属相龙
+            for (const z of ZODIACS) { if (_textForZodiac.includes(z)) { zodiac = z; break; } }
             if (!zodiac) {
                 // 【名字里的生肖字不算属相】只有名字里是"属龙/屬龍"这种带"属"的写法时，才保留兜底识别
                 for (const z of ZODIACS) {
@@ -886,6 +1045,23 @@
                     if (!allDates.some(dObj => dObj.fullDate === fDate)) {
                         allDates.push({ y: tempY, m: tempM, d: tempD, fullDate: fDate, prefix: mMatch[1], raw: mMatch[0] });
                     }
+                }
+            }
+
+            // 【年份后面隔着属相，再写 月.日】如 "夏常辉 1982，属狗3.15"：1982=年，3=月，15=日。只在上面所有规则都没识别到日期时才启用
+            if (!allDates.length) {
+                const _zdSplitRe = _rc(_CAL_PATTERN + _DATE_LABEL_PATTERN + String.raw`\s*[:：]?\s*(?<!\d)(\d{4})(?!\d)[ \t]*年?[ \t]*[,，、;；]?[ \t]*[属屬][鼠牛虎兔龙龍蛇马馬羊猴鸡雞狗猪豬][ \t]*[,，、]?[ \t]*(\d{1,2})[ \t]*[._/\-．。][ \t]*(\d{1,2})(?![\d])`, 'g');
+                for (const mMatch of text.matchAll(_zdSplitRe)) {
+                    const tempY = mMatch[2];
+                    const tempM = mMatch[3].replace(/^0/, '');
+                    const tempD = mMatch[4].replace(/^0/, '');
+                    if (!(_pyInt(tempM) >= 1 && _pyInt(tempM) <= 12 && _pyInt(tempD) >= 1 && _pyInt(tempD) <= 31)) continue;
+                    const _g0 = mMatch[0];
+                    const _tail = _g0.slice(_g0.lastIndexOf(tempY) + 4);
+                    const _mdRaw = _tail.match(_rc(escapeRegExp(mMatch[3]) + String.raw`[ \t]*[._/\-．。][ \t]*` + escapeRegExp(mMatch[4]) + String.raw`(?!\d)`));
+                    if (!_mdRaw) continue;
+                    allDates.push({ y: tempY, m: tempM, d: tempD, fullDate: `${tempY}年${tempM}月${tempD}日`, prefix: mMatch[1], raw: tempY, raw2: _mdRaw[0] });
+                    break;
                 }
             }
 
@@ -1056,7 +1232,13 @@
                         timeStr = `${hour}点` + (match_cn[4] || match_cn[5] || "");
                     }
                 } else {
-                    const zodiacHourMatch = textForTime.match(/(?<![上下孩])([子丑寅卯辰巳午未申酉戌亥吉]|已(?=[时時])|末(?=[时時]))(时|時)?/);
+                    let zodiacHourMatch = null;
+                    for (const _zm of textForTime.matchAll(/(?<![上下孩])([子丑寅卯辰巳午未申酉戌亥吉]|已(?=[时時])|末(?=[时時]))(时|時)?/g)) {
+                        // “兔子/猴子/儿子/孙子/妻子…”里的“子”是词的一部分，不是子时（后面写了“时”的除外）
+                        if (_zm[1] === '子' && !_zm[2] && _zm.index > 0 && '鼠牛虎兔龙龍蛇马馬羊猴鸡雞狗猪豬儿兒孙孫妻男女母父'.includes(textForTime[_zm.index - 1])) continue;
+                        zodiacHourMatch = _zm;
+                        break;
+                    }
                     if (zodiacHourMatch) {
                         rawTimeMatchStr = zodiacHourMatch[0].trim();
                         timeStr = ({ "已": "巳", "末": "未" }[zodiacHourMatch[1]] || zodiacHourMatch[1]) + (zodiacHourMatch[2] ? "时" : "");   // 已时=巳时，末时=未时
@@ -1154,6 +1336,7 @@
             termsToRemove.push(...EXTRA_LABELS_TRAD);
 
             termsToRemove = _byLenDesc(termsToRemove.filter(t => t).map(t => maskWishPhrases(String(t), _wishStore)));
+            extraText = extraText.replace(_rc(String.raw`(?<![\d年月日号])[一二两三四五六七八九十双雙百千万]*\d*[一二两三四五六七八九十双雙百千万]*(?:份|桶|位)`, 'g'), m0 => /[一二两三四五六七八九十双雙百千万0-9]/.test(m0) ? ' ' : m0);   // “(2份)”先整段去掉，避免其中的数字被日期数字规则抠掉后残留“份”
             for (const term of termsToRemove) {
                 if (_isDigitStr(String(term))) {
                     // 纯数字的词（年/月/日/年龄）只去掉"独立的数字"，不能从更长的数字中间抠掉一位
@@ -1252,7 +1435,7 @@
             t = t.replace(_rc(_FANG_GUIREN_SRC, 'g'), " ");
             for (const k of ALL_PRODUCT_KEYWORDS) {
                 if (!t.includes(k)) continue;
-                const rx = _rc(String.raw`${PREFIX_QTY_NO_CAPTURE}(?:双|雙)?[！!❗]*${escapeRegExp(k)}[！!❗]*[ \t]*(?:各)?[ \t]*(?:${_MULT_SIGNS}?[ \t]*(?!\d{3})[0-9一二两三四五六七八九十双雙]{1,2}(?![0-9年月日号岁歲.．\-/]))?[ \t]*(?:份|桶|位)?[！!❗]*`, 'g');
+                const rx = _rc(String.raw`${PREFIX_QTY_NO_CAPTURE}(?:双|雙)?[！!❗]*${escapeRegExp(k)}[！!❗]*[ \t]*(?:各)?[ \t]*(?:${_MULT_SIGNS}?[ \t]*(?!\d{3})[0-9一二两三四五六七八九十双雙]{1,3}(?![0-9年月日号岁歲.．\-/]))?[ \t]*(?:份|桶|位)?[！!❗]*`, 'g');
                 t = t.replace(rx, " ");
             }
             const lines = [];
@@ -1266,6 +1449,129 @@
         const _RED_OPEN = "<span style='color:#ff4444;'>";
         const _RED_CLOSE = "</span>";
         const _XIAOREN_STRIP_RE = /[ \n\r\t\xA0,.\(\)（），：:;；、，。！？!?"'‘’“”<>《》【】\[\]\-]+/g;
+
+        // 随机小工具（对应 Python 的 random.random / choice / shuffle）
+        function _pyRandom() { return Math.random(); }
+        function _pyChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function _pyShuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+            }
+        }
+
+        // 【化太岁·三个汉字的数字改阿拉伯数字】二十一~二十九→21~29，三十一→31；十二、二十、三十这类不用改
+        function cn3ToArabic(t) {
+            return String(t).replace(/(二十|三十)([一二三四五六七八九])/g, (m0, a, b) => String(({ '二十': 20, '三十': 30 })[a] + '一二三四五六七八九'.indexOf(b) + 1));
+        }
+
+        // ================= 【智能消灾】字数超限时自动缩短 / 顺延 =================
+        // 限制（折算后的中文字数，数字/符号/空格算半个字）：取自 LENGTH_RULES['消灾']（姓名列 4、性别列 5、属相列 6）。
+        // 只有"默认排好的结果"里有列超限时才启动；可调整：属相（去掉"属"/顺延到别的列）、年龄、时间、日期写法。
+        // 在"能让三列都不超限"的方案里，优先改动小的；改动相近的方案之间随机选。实在放不下，就取超出最少的方案。
+        const _XZ_CN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+        const _XZ_SOLAR_SRC = String.raw`^(阳历|陽曆|新历|新曆|国历|國曆)?\s*(\d{4})[年、.\-/](\d{1,2})[月、.\-/](\d{1,2})(?:日|号)?$`;
+        const _XZ_LUNAR_SRC = String.raw`^(农历|農曆|阴历|陰曆|旧历|舊曆)?\s*(\d{4})年(闰|閏)?(正|冬|腊|臘|[一二三四五六七八九十]{1,2}|\d{1,2})月?[ \t]*(初[一二三四五六七八九十]|二十[一二三四五六七八九]?|三十|[十廿卅][一二三四五六七八九]?|[一二三四五六七八九]|\d{1,2})(?:日|号)?$`;
+        function _xzCn2Int(t) {
+            if (_isDigitStr(t)) return _pyInt(t);
+            t = _replAll(_replAll(t, '廿', '二十'), '卅', '三十');
+            if (t === '十') return 10;
+            if (t.startsWith('十')) return 10 + (_XZ_CN[t.slice(1)] || 0);
+            if (t.includes('十')) {
+                const i = t.indexOf('十');
+                const a = t.slice(0, i), b = t.slice(i + 1);
+                return (a in _XZ_CN ? _XZ_CN[a] : 1) * 10 + (b ? (_XZ_CN[b] || 0) : 0);
+            }
+            return _XZ_CN[t] || 0;
+        }
+        function _xzDateVariants(d) {
+            d = String(d || "").trim();
+            const out = [d];
+            let m = _rc(_XZ_SOLAR_SRC).exec(d);
+            if (m) {
+                const [, label, y, mo, dd] = m;
+                if (label) out.push(d.includes('年') ? `${y}年${mo}月${dd}日` : `${y}、${mo}、${dd}`);   // 阳历两个字可以去掉
+                out.push(`${y}、${mo}、${dd}`);                                                      // 年月日改顿号
+            } else {
+                m = _rc(_XZ_LUNAR_SRC).exec(d);
+                if (m && ['正', '冬', '腊', '臘'].includes(m[4])) m = null;   // 正月/冬月/腊月 照原样输出
+                if (m) {
+                    const label = m[1] || "", y = m[2], leap = m[3] || "", mo = m[4], dd = m[5];
+                    let mo2;
+                    if (mo === '正') mo2 = 1;
+                    else if (mo === '冬') mo2 = 11;
+                    else if (mo === '腊' || mo === '臘') mo2 = 12;
+                    else mo2 = _xzCn2Int(mo);
+                    const dayS = dd.startsWith('初') ? ('初' + String(_xzCn2Int(dd.slice(1)))) : String(_xzCn2Int(dd));
+                    out.push(`${label}${y}年${leap}${mo2}月${dayS}`);    // 二月二十二→2月22，初六→初6
+                    out.push(`${label}${y}、${leap}${mo2}、${dayS}`);    // 农历1997、2、22（农历/阴历两个字保留）
+                }
+            }
+            const res = [];
+            for (const x of out) if (!res.includes(x)) res.push(x);
+            return res;
+        }
+        function _fitXiaoZai(row, info, ageLabel, displayTime) {
+            const _rule = LENGTH_RULES.find(r => r[0] === '消灾')[1];
+            const XZ = [4, 5, 6].map(c => parseFloat(_rule.find(x => x[0] === c)[1]));   // 姓名列、性别列、属相列
+            const plain = t => String(t || '').replace(/<[^>]+>/g, '');
+            if ([0, 1, 2].every(i => calcDisplayLen(row[4 + i]) <= XZ[i])) return;
+            const name = info.name, gender = info.gender, zodiac = info.zodiac;
+            const head = [name, gender].filter(Boolean).join(" ");
+            const c5 = String(row[5] || ""), c6 = String(row[6] || "");
+            let time = "";
+            let d1 = c5.trim();
+            if (displayTime && d1.endsWith(displayTime)) {
+                d1 = d1.slice(0, d1.length - displayTime.length).trim();
+                time = displayTime;
+            }
+            time = _replAll(time, "左右", "");
+            let d2, rest6;
+            if (info.secondDate) { d2 = plain(c6).trim(); rest6 = ""; }
+            else { d2 = ""; rest6 = c6; }                      // 星期X/红色多余字原样留在属相列
+            const zShu = !!zodiac && String(row[4]).includes("属" + zodiac);
+            const zVars = zodiac ? [zShu ? ("属" + zodiac) : zodiac].concat(zShu ? [zodiac] : []) : [""];
+            const v1 = _xzDateVariants(d1), v2 = _xzDateVariants(d2);
+            const posCost = { 4: 0, 5: 2, 6: 3 };
+            const cands = [];
+            for (const zpos of (zodiac ? [4, 5, 6] : [4])) {
+                for (const apos of (ageLabel ? [4, 5, 6] : [4])) {
+                    for (const tpos of (time ? [5, 6] : [5])) {
+                        for (let zi = 0; zi < zVars.length; zi++) {
+                            const zt = zVars[zi];
+                            for (let i1 = 0; i1 < v1.length; i1++) {
+                                const dd1 = v1[i1];
+                                for (let i2 = 0; i2 < v2.length; i2++) {
+                                    const dd2 = v2[i2];
+                                    const cols = [[head], [], []];
+                                    if (zodiac) cols[zpos - 4].push(zt);
+                                    if (ageLabel) cols[apos - 4].push(ageLabel);
+                                    const c4 = cols[0].join(" ");
+                                    const pre5 = cols[1].slice();
+                                    const t5 = (time && tpos === 5) ? [time] : [];
+                                    const c5n = pre5.concat([dd1], t5).filter(Boolean).join(" ");
+                                    const t6 = (time && tpos === 6) ? [time] : [];
+                                    let c6n = [dd2, rest6].concat(t6, cols[2]).filter(Boolean).join(" ");
+                                    // 属相/年龄顺延到属相列时，放在日期2/时间之后、红字之前，避免压到红字
+                                    if (cols[2].length) c6n = [dd2].concat(t6, cols[2], rest6 ? [rest6] : []).filter(Boolean).join(" ");
+                                    const over = [c4, c5n, c6n].map((x, i) => Math.max(0.0, calcDisplayLen(x) - XZ[i]));
+                                    const cost = ((zodiac && zi > 0) ? 1 : 0) + (zodiac ? posCost[zpos] : 0)
+                                        + (ageLabel ? posCost[apos] : 0) + ((time && tpos === 6) ? 3 : 0)
+                                        + [0, 4, 6][Math.min(i1, 2)] * (i1 ? 1 : 0) + [0, 4, 6][Math.min(i2, 2)] * (i2 ? 1 : 0);
+                                    cands.push([over[0] + over[1] + over[2], cost, c4, c5n, c6n]);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            const bestOver = Math.min(...cands.map(c => c[0]));
+            let pool = cands.filter(c => c[0] === bestOver);
+            const bestCost = Math.min(...pool.map(c => c[1]));
+            pool = pool.filter(c => c[1] <= bestCost + 1);
+            const pick = _pyChoice(pool);
+            row[4] = pick[2]; row[5] = pick[3]; row[6] = pick[4];
+        }
 
         function _buildRowCore(prod, info, typeCount) {
             if (typeCount === undefined) typeCount = 1;
@@ -1284,10 +1590,12 @@
             const p2 = d2_prefix;
 
             let currentFullDate = info.fullDate;
+            let _cnDayNoRi = false;
             if (!['化太岁', '清水寺', '放鱼', '香油'].includes(prod.type)) {
-                if (info.d && String(info.d).startsWith('初')) {
+                if (info.d && /[一二三四五六七八九十廿卅初]/.test(String(info.d))) {   // 日是汉字（初十/二十/十五…）：不加“日”，有没有写农历/阴历都一样
                     const mText = String(info.m) + (String(info.m).includes("月") ? "" : "月");
                     currentFullDate = `${info.y}年${mText}${info.d}`;
+                    _cnDayNoRi = true;
                 }
             }
 
@@ -1299,7 +1607,7 @@
             // 【农历/阴历去"日"规则】除化太岁、放鱼外，日期是农历/阴历时，输出末尾不加"日"字；阳历/国历等保持原规则
             const lunarCalendars = ['农历', '農曆', '阴历', '陰曆', '旧历', '舊曆'];
             let secondDateText = info.secondDate;
-            let lunarDay1Stripped = false;
+            let lunarDay1Stripped = _cnDayNoRi;      // 汉字日期去掉“日”后，后面接数字时间要补一个空格
             if (!['化太岁', '放鱼', '香油'].includes(prod.type)) {
                 if (lunarCalendars.includes(p1) && currentFullDate.endsWith('日')) {
                     currentFullDate = currentFullDate.slice(0, -1);
@@ -1308,6 +1616,12 @@
                 if (lunarCalendars.includes(p2) && secondDateText.endsWith('日')) {
                     secondDateText = secondDateText.slice(0, -1);
                 }
+            } else if (prod.type === '化太岁') {
+                // 【化太岁·其他框里的农历/阴历日期】第二个日期是农历/阴历时，末尾不加“日”
+                if (lunarCalendars.includes(p2) && secondDateText.endsWith('日')) {
+                    secondDateText = secondDateText.slice(0, -1);
+                }
+                secondDateText = cn3ToArabic(secondDateText);      // 二十二→22（只改三个汉字表示的数字）
             }
 
             let date1_str = p1 + currentFullDate;
@@ -1385,6 +1699,10 @@
             if (['化太岁', '清水寺', '放鱼', '香油'].includes(prod.type)) {
                 rawExtraText = info.extraTextDuo !== undefined ? info.extraTextDuo : info.extraText;   // 这几个项目不处理"多"，保持原行为
             }
+            if (prod.type === '化太岁' && rawExtraText && info.lunarFrag) {
+                const _ft = info.lunarFrag.text;
+                rawExtraText = _replAll(rawExtraText, _ft, cn3ToArabic(_ft));     // 其他框里的农历片段（农历二月二十二）同样改阿拉伯数字
+            }
             if (rawExtraText && ['健康', '学业', '接贵人', '爱情', '补财库', '消灾'].includes(prod.type)) {
                 rawExtraText = rawExtraText.replace(/(?:周|週|星期)[0-9一二三四五六日天留]+/g, '').trim();
             }
@@ -1427,9 +1745,57 @@
                     row[5] = `${agePrefix}${p1}${formattedDate}`.trim();
                 }
 
-                let raw_text = info.originalText;
+                // 【农历片段不再进红字】"农历二月初一"这类第二个日期：第一条放属相列；第二条起参与随机排列
                 const _frag2 = info.lunarFrag;
-                if (_frag2) raw_text = _replOnce(raw_text, _frag2.raw, FRAG_PH);
+                let _fragText = "";
+                if (_frag2) _fragText = _frag2.label + _frag2.rest.replace(/[日号號]$/, '');
+                // 【踩小人·双日期】识别到第二个出生日期：输出在属相列，不再进红字。农历/阴历保持年月日写法（末尾不加“日”）；阳历/没有前缀的用顿号写法
+                let _d2Text = "";
+                if (info.secondDate) {
+                    const _lunar2 = lunarCalendars.includes(p2) || ['腊月', '冬月', '正月', '闰'].some(x => info.secondDate.includes(x));
+                    if (_lunar2) {
+                        _d2Text = p2 + info.secondDate.replace(/[日号]$/, '');
+                    } else {
+                        _d2Text = p2 + _replAll(_replAll(_replAll(info.secondDate, '年', '、'), '月', '、'), '日', '').replace(/、+$/, '');
+                    }
+                }
+                const _row6Text = [_d2Text, _fragText].filter(Boolean).join(" ");
+                row[6] = _row6Text;
+
+                // 【踩小人随机排列】第一条保持原格式；第二条起：姓名、性别固定在最前面，其余（属相/年龄/出生日期/农历）随机排序，
+                // 并随机分配到 姓名列 / 性别列 / 属相列 里；属相随机带“属”，出生日期随机用“1983、3、15”或“1983年3月15日”写法
+                if (typeCount > 1) {
+                    const _glue = (head, piece, sep) => (!head ? piece : head + sep + piece);
+                    const _dateLong = p1 + (is_lunar_style ? formattedDate : currentFullDate);
+                    const _dateDot = p1 + formattedDate;
+                    let _dateStr = is_lunar_style ? _dateDot : _pyChoice([_dateDot, _dateLong]);
+                    _dateStr = (_dateStr + (displayTime ? " " + displayTime : "")).trim();
+                    const _extras = [];                                         // [文字, 连接符]
+                    if (info.zodiac) {
+                        if (_pyRandom() > 0.5) _extras.push(["属" + info.zodiac, " "]);
+                        else _extras.push([info.zodiac, "、"]);
+                    }
+                    if (ageLabel) _extras.push([ageLabel, _pyChoice([" ", "、"])]);
+                    _pyShuffle(_extras);
+                    let _nameCol = [info.name, info.gender].filter(Boolean).join(" ");
+                    let _dateCol = _dateStr;
+                    let _nameCount = [info.name, info.gender].filter(Boolean).length;
+                    for (const [_txt, _sp] of _extras) {
+                        let _where;
+                        if (_nameCount < 3) _where = "name";                                   // 姓名列至少要有 3 项，不够的先补满
+                        else _where = _pyChoice(["name", "name", "name", "before", "after"]);   // 其余多数仍放姓名列，少数放到日期前/后
+                        if (_where === "name") _nameCount += 1;
+                        if (_where === "name") _nameCol = _glue(_nameCol, _txt, _sp);
+                        else if (_where === "before") _dateCol = _dateCol ? _txt + _sp + _dateCol : _txt;
+                        else _dateCol = _glue(_dateCol, _txt, _sp);
+                    }
+                    row[4] = _nameCol;
+                    row[5] = _dateCol;
+                    row[6] = _row6Text;
+                }
+
+                let raw_text = info.originalText;
+                if (_frag2) raw_text = _replOnce(raw_text, _frag2.raw, ' ');
                 const _wishStore2 = new Map();
                 raw_text = maskWishPhrases(raw_text, _wishStore2);   // 愿望短语整句受保护
 
@@ -1442,9 +1808,19 @@
 
                 if (info.allDates && info.allDates.length) {
                     const first_date = info.allDates[0];
-                    raw_text = _replOnce(raw_text, first_date.raw, ' ');
+                    if (raw_text.includes(first_date.raw)) raw_text = _replOnce(raw_text, first_date.raw, ' ');
+                    else raw_text = _replOnce(raw_text, first_date.raw.trim(), ' ');   // 日期紧跟在项目名下一行时，前面的换行已随项目名去掉
                     if (first_date.raw2) raw_text = _replOnce(raw_text, first_date.raw2, ' ');
                     if (first_date.prefix) raw_text = _replOnce(raw_text, first_date.prefix, ' ');
+                }
+                if (_d2Text && (info.allDates || []).length > 1) {      // 第二个日期已经输出到属相列，不再留在红字里
+                    const _sd = info.allDates[1];
+                    for (const _k of [_sd.raw, _sd.raw.trim(), _sd.raw2, _sd.prefix]) {
+                        if (_k && raw_text.includes(_k)) {
+                            raw_text = _replOnce(raw_text, _k, ' ');
+                            if (_k === _sd.raw || _k === _sd.raw.trim()) break;
+                        }
+                    }
                 }
 
                 if (info.calendarType && (!info.allDates || !info.allDates.length || info.calendarType !== info.allDates[0].prefix)) {
@@ -1482,7 +1858,6 @@
                 raw_text = raw_text.replace(_XIAOREN_STRIP_RE, ' ').trim();
                 raw_text = raw_text.replace(/^[.\s:：,、，。！？+＋!！❗➕➖✖➗✔️✅❌]+/, '');
                 raw_text = restoreWishPhrases(raw_text, _wishStore2);
-                if (_frag2) raw_text = _replAll(raw_text, FRAG_PH, _frag2.text).trim();
 
                 if (raw_text) row[12] = `<span style='color:#ff4444;'>${raw_text}</span>`;
 
@@ -1515,22 +1890,38 @@
                 row[12] = r12_parts.join(" ");
 
                 row[4] = info.name; row[5] = info.gender; row[6] = info.zodiac; row[7] = ageLabel;
-                row[8] = info.y; row[9] = currentMonth.replace('月', ''); row[10] = info.d;
+                row[8] = info.y; row[9] = currentMonth.replace('月', ''); row[10] = cn3ToArabic(info.d);
                 row[11] = displayTime;
 
             } else if (prod.type === '消灾') {
                 if (info.weekday) row[6] = "周" + info.weekday;
 
                 // 【消灾】年龄放在姓名列最后面（姓名 性别 属相 年龄），不再放到性别列
-                const _nameCell = `${info.name} ${info.gender} ${info.zodiac}`.trim() + (ageLabel ? " " + ageLabel : "");
+                let _nameCell = `${info.name} ${info.gender} ${info.zodiac}`.trim() + (ageLabel ? " " + ageLabel : "");
+                if (typeCount > 1) {
+                    // 【消灾随机排列】姓名在最前，性别/属相/年龄随机排序，属相随机带“属”，连接符随机用空格或顿号（出生日期仍在性别列）
+                    const _ps = [info.gender, info.zodiac ? ((_pyRandom() > 0.5 ? "属" : "") + info.zodiac) : "", ageLabel].filter(Boolean);
+                    _pyShuffle(_ps);
+                    let _cell = info.name;
+                    _ps.forEach((_p, _i) => { _cell += (_i === 0 ? " " : _pyChoice([" ", "、"])) + _p; });
+                    _nameCell = _cell.trim();
+                }
                 if (info.age && info.timeStr) {
                     row[4] = _nameCell;
                     row[5] = dateWithCalendar;
                 } else if (info.age && !info.timeStr) {
-                    const dotDate = [String(info.y), String(info.m), String(info.d)].filter(Boolean).join("、");
-                    const finalDotDate = p1 + dotDate;
                     row[4] = _nameCell;
-                    row[5] = `${finalDotDate}`.trim();
+                    if (lunarCalendars.includes(p1)) {
+                        // 【农历/阴历日期不用顿号】农历1997年正月初五：保持年月日写法，顿号只用于阳历或没有前缀的日期
+                        row[5] = dateWithCalendar.trim();
+                    } else {
+                        const dotDate = [String(info.y), String(info.m), String(info.d)].filter(Boolean).join("、");
+                        const finalDotDate = p1 + dotDate;
+                        row[5] = `${finalDotDate}`.trim();
+                        if (typeCount > 1) {
+                            if (_pyRandom() > 0.5) row[5] = dateWithCalendar.trim();      // 同一份文档里的多条消灾：出生日期随机用“1983、3、15”或“1983年3月15日”两种写法
+                        }
+                    }
                 } else {
                     row[4] = _nameCell;
                     row[5] = [dateWithCalendar].filter(Boolean).join(" ");
@@ -1544,6 +1935,8 @@
                         row[6] = (info.weekday ? "周" + info.weekday + " " : "") + extraHtml;
                     }
                 }
+
+                _fitXiaoZai(row, info, ageLabel, displayTime);      // 【智能消灾】某一列超过字数时，才开始智能缩短/顺延；没超过则一个字都不动
 
             } else if (randomizeTargets.includes(prod.type)) {
                 if (typeCount > 1) {
@@ -1605,7 +1998,7 @@
 
         // ================= 字数长短提醒：超过项目规定的字数，该行"名称"变黄色 =================
         // LENGTH_RULES（上方数据表）= [项目名, [[列号, 最多允许的"中文字数"], ...]]，字数"超过"（大于）这个数才变黄。
-        // 列号对应表格从左到右（从 0 开始）：0名称 1指定 2农历 3年历 4姓名 5性别 6属相 7年龄 8年 9月 10日 11时辰 12其他 13小人
+        // 列号对应表格从左到右（从 0 开始）：0名称 1指定 2农历 3年历 4姓名 5性别 6属相 7年龄 8年 9月 10日 11时辰 12其他 13编号
         // 字数换算：1 个中文字 = 1 个字；英文字母、数字、标点符号、空格、其他符号 = 半个字
         function _isCjkChar(ch) {
             const o = ch.codePointAt(0);
@@ -1621,6 +2014,24 @@
                 total += _isCjkChar(ch) ? 1.0 : 0.5;
             }
             return total;
+        }
+
+        function getLengthOverCols(row) {
+            // 这一行里所有超过字数规定的列：[[列号, 实际字数, 允许字数], ...]（没有则为空数组）
+            const name = row ? String(row[0]).replace(/<[^>]+>/g, '') : "";
+            const res = [];
+            for (const [proj, rules] of LENGTH_RULES) {
+                if (name.startsWith(proj)) {
+                    for (const [col, limit] of rules) {
+                        if (col < row.length) {
+                            const n = calcDisplayLen(row[col]);
+                            if (n > limit) res.push([col, n, limit]);
+                        }
+                    }
+                    break;
+                }
+            }
+            return res;
         }
 
         function getLengthWarning(row) {
@@ -1641,7 +2052,7 @@
         }
 
         // ================= 整体解析（对应桌面版 processOrders 的数据部分，不碰界面） =================
-        function parseOrders(rawText) {
+        function parseOrders(rawText, again) {
             const text = rawText.trim();
             const data = [];
             const stats = {};
@@ -1659,11 +2070,12 @@
                 const person = extractPersonInfo(cleanBlock);
                 const currentBlockProducts = extractProductsFromBlock(cleanBlock);
                 if (currentBlockProducts.length) globalProducts = currentBlockProducts;
-                const productsToApply = currentBlockProducts.length ? currentBlockProducts : (globalProducts.length ? inheritedQtyProducts(cleanBlock, globalProducts) : globalProducts);
+                const productsToApply = currentBlockProducts.length ? tailQtyOwnProducts(cleanBlock, currentBlockProducts) : (globalProducts.length ? inheritedQtyProducts(cleanBlock, globalProducts) : globalProducts);
 
                 const valid_for_process = (person.name !== "") || productsToApply.some(p => FANGYU_LIKE.includes(p.type));
 
                 // 【第一个订单无法识别项目】只有排在最前面的第一个订单识别不出项目时，输出一个空行占位（中间的不识别订单仍按原逻辑跳过）
+                const _rowsBefore = data.length;
                 if (_firstBlock && !currentBlockProducts.length) {
                     data.push(new Array(14).fill(""));
                 }
@@ -1672,10 +2084,16 @@
                 if (valid_for_process && productsToApply.length) {
                     for (const prod of productsToApply) {
                         typeCounts[prod.type] = (typeCounts[prod.type] || 0) + 1;
-                        const row = buildRow(prod, person, typeCounts[prod.type]);
+                        const row = buildRow(prod, person, again ? Math.max(2, typeCounts[prod.type]) : typeCounts[prod.type]);
                         data.push(row);
                         stats[prod.type] = (stats[prod.type] || 0) + 1;
                     }
+                }
+
+                // 【任意位置不识别的客户信息】这个客户块一行都没生成，但里面有姓名或出生日期（说明是客户资料，只是没识别出来）时，
+                // 也输出一个空行占位，提醒别漏单。只有项目名、没有客户资料的“标题块”仍按原逻辑跳过。
+                if (data.length === _rowsBefore && (person.name !== "" || person.y !== "")) {
+                    data.push(new Array(14).fill(""));
                 }
             }
             return { data: data, stats: stats };
@@ -1698,28 +2116,42 @@
         }
 
         let globalProcessedData = [];
+        let _lastParseText = null;
 
         function processOrders() {
             const text = document.getElementById('inputArea').value.trim();
             if (!text) return;
 
-            const res = parseOrders(text);
+            // 【再点一次“解析数据”重新随机】输入内容没变、又点了解析时，每个项目的第 1 条也参与随机排列（第一次解析第 1 条仍是标准格式）
+            const _again = (text === _lastParseText);
+            _lastParseText = text;
+            const res = parseOrders(text, _again);
             globalProcessedData = res.data;
+            let tplMsg = "";
+            try { tplMsg = applyTemplateAssign(text); } catch (e) { tplMsg = ""; }   // 按记录指定模板号（“不指定”模式下什么都不做）
             renderTable();
 
             const total = Object.values(res.stats).reduce((a, b) => a + b, 0);
             let statusText = `总计: ${total} &nbsp;|&nbsp; ` +
                              Object.entries(res.stats).map(([k, v]) => `${k}: ${v}`).join(" &nbsp; ");
+            if (tplMsg) statusText += ` &nbsp;|&nbsp; ${tplEscHtml(tplMsg)}`;
             document.getElementById('statusLabel').innerHTML = statusText;
         }
 
-        const COL_NAMES = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "小人"];
+        const COL_NAMES = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "编号"];
 
         function updateLengthWarning(tr) {
             // 按字数规则刷新这一行"名称"的黄色提醒（只改显示颜色，不改任何内容）
             const first = tr.firstChild;
             if (!first) return;
             const cells = Array.from(tr.children).map(td => td.innerText);
+            const overs = {};
+            for (const [c, n, lim] of getLengthOverCols(cells)) overs[c] = [n, lim];
+            Array.from(tr.children).forEach((td, c) => {
+                if (c === 0) return;
+                if (overs[c]) { td.classList.add('over-cell'); td.title = `这一列 ${overs[c][0]} 字，超过规定的 ${overs[c][1]} 字`; }
+                else { td.classList.remove('over-cell'); td.removeAttribute('title'); }
+            });
             const warn = getLengthWarning(cells);
             if (warn) {
                 first.classList.add('name-warn');
@@ -1779,6 +2211,7 @@
             });
 
             navigator.clipboard.writeText(tsvLines.join('\n')).then(() => {
+                commitTemplateRecord();
                 alert('数据已复制，可直接粘贴到 Excel/Numbers 中。');
             }).catch(err => {
                 alert('复制失败，请手动选中表格复制。');
@@ -1798,7 +2231,8 @@
                 alert("请先解析数据！");
                 return;
             }
-            document.getElementById('shareFilenameInput').value = getDefaultDateFileName();
+            const _tplCust = document.getElementById('tplCustomer').value.trim();
+            document.getElementById('shareFilenameInput').value = (tplModeIdx() === 1 && _tplCust) ? _tplCust : getDefaultDateFileName();   // 指定模式：默认文件名就是客户csv名称
             document.getElementById('shareModal').style.display = 'flex';
         }
 
@@ -1818,7 +2252,7 @@
 
             closeShareModal();
 
-            const header = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "小人"];
+            const header = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "编号"];
             let csvContent = header.join(",") + "\r\n";
             
             const tbody = document.getElementById('tableBody');
@@ -1839,20 +2273,24 @@
 
             const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
 
-            // \u4F18\u5148\uFF1A\u76F4\u63A5\u8C03\u51FA\u7CFB\u7EDF\u5206\u4EAB\u9762\u677F\uFF08\u9009\u5FAE\u4FE1 \u2192 \u9009\u597D\u53CB/\u6587\u4EF6\u4F20\u8F93\u52A9\u624B\u5373\u53EF\uFF09\uFF0C\u4E0D\u518D\u5148\u4E0B\u8F7D
-            // \u4E0D\u652F\u6301\u6587\u4EF6\u5206\u4EAB\u7684\u73AF\u5883\uFF08\u5982\u7535\u8111\u6D4F\u89C8\u5668\uFF09\uFF0C\u81EA\u52A8\u9000\u56DE\u539F\u6765\u7684\u4E0B\u8F7D\u65B9\u5F0F
+            // 优先：直接调出系统分享面板（选微信 → 选好友/文件传输助手即可），不再先下载
+            // 不支持文件分享的环境（如电脑浏览器），自动退回原来的下载方式
             if (navigator.share && navigator.canShare && typeof File === 'function') {
                 let file = null;
                 try { file = new File([blob], filename, { type: 'text/csv' }); } catch (e) { file = null; }
                 if (file && navigator.canShare({ files: [file] })) {
-                    navigator.share({ files: [file] }).catch(err => {
-                        if (err && err.name === 'AbortError') return;   // \u81EA\u5DF1\u70B9\u4E86\u53D6\u6D88\uFF0C\u4E0D\u5904\u7406
+                    navigator.share({ files: [file] }).then(() => {
+                        commitTemplateRecord();                      // 分享成功后，把本次用到的模板号记到这个客户名下
+                    }, err => {
+                        if (err && err.name === 'AbortError') return;   // 自己点了取消，不处理（也不记录模板号）
                         downloadCsvFile(blob, filename);
+                        commitTemplateRecord();
                     });
                     return;
                 }
             }
             downloadCsvFile(blob, filename);
+            commitTemplateRecord();
         }
 
         function downloadCsvFile(blob, filename) {
@@ -1865,6 +2303,982 @@
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(link.href), 100);
         }
+
+        // ================= 模板指定列记忆（对应桌面版 run6.4.1 的“模板指定列记忆功能”（含个人循环范围、前缀循环范围）） =================
+        // 网页无法扫描电脑上的模板文件夹：各套模板里“每个项目有几个模板”由电脑导出后粘贴导入；
+        // 记忆（每个客户上一次用到的模板号）与桌面版 理单模板记忆.json 是同一个格式，可以互相复制。
+        const TPL_LS_KEY = 'huangensi_tpl_memory_v1';
+        const tplState = {
+            store: { template_root: "", template_roots: ["", ""], active_set: 0, mode: 0, records: {} },
+            sets: [{ root: "", name: "", counts: {} }, { root: "", name: "", counts: {} }]
+        };
+        let tplPending = null;                 // 本次解析出来、等导出/复制后记入记忆的模板号
+        const tplNameWarned = new Set();       // 已经提醒过“没填客户名称”的订单（同一份订单只提醒一次）
+        let tplImportData = null;              // 导入的客户csv：{stem, data, filename}
+
+        const _hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+        function normCustomerKey(name) {
+            // 客户csv名称归一：去空格、去 .csv 后缀、全角转半角、忽略大小写（LL = ll）
+            let t = String(name == null ? '' : name).normalize('NFKC').trim();
+            if (t.toLowerCase().endsWith('.csv')) t = t.slice(0, -4).trim();
+            return t.toLowerCase().replace(/ß/g, 'ss');
+        }
+
+        function tplEscHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function tplSetStatus(msg) {
+            document.getElementById('statusLabel').textContent = msg;
+        }
+
+        // ---------- 数据整理 ----------
+        function tplCleanCounts(c) {
+            const out = {};
+            if (c && typeof c === 'object') {
+                for (const k of Object.keys(c)) {
+                    const n = parseInt(c[k], 10);
+                    if (n > 0) out[k] = n;
+                }
+            }
+            return out;
+        }
+
+        function tplNormSet(s) {
+            s = s || {};
+            return { root: String(s.root || ''), name: String(s.name || ''), counts: tplCleanCounts(s.counts) };
+        }
+
+        function tplNormalizeStore(d) {
+            // 与桌面版 TemplateStore.load 一致（含旧版只有一套模板的兼容）
+            const st = { template_root: "", template_roots: ["", ""], active_set: 0, mode: 0, records: {}, prefix_ranges: {} };
+            if (d && typeof d === 'object') {
+                if (typeof d.ae_path === 'string') st.ae_path = d.ae_path;           // 电脑版自己的设置，原样带着，导出回电脑时不丢
+                if (d.caishen && typeof d.caishen === 'object' && !Array.isArray(d.caishen)) st.caishen = d.caishen;
+                if (d.prefix_ranges && typeof d.prefix_ranges === 'object' && !Array.isArray(d.prefix_ranges)) st.prefix_ranges = d.prefix_ranges;   // 【前缀循环范围】
+                if (typeof d.template_root === 'string') st.template_root = d.template_root;
+                if (Array.isArray(d.template_roots)) st.template_roots = d.template_roots.map(x => String(x || ''));
+                if (d.active_set === 1) st.active_set = 1;
+                if (d.mode === 1) st.mode = 1;
+                if (d.records && typeof d.records === 'object' && !Array.isArray(d.records)) st.records = d.records;
+            }
+            const roots = st.template_roots.concat(["", ""]).slice(0, 2);
+            if (!roots[0] && !roots[1] && st.template_root) roots[0] = st.template_root;
+            st.template_roots = roots;
+            return st;
+        }
+
+        function tplSetNameFromRoot(root) {
+            // 套名 = 模板文件夹的上一级文件夹名（如 D:\财神殿\2026新模板\模板 → 2026新模板）
+            const parts = String(root || '').split(/[\\/]+/).filter(Boolean);
+            if (!parts.length) return "";
+            const base = parts[parts.length - 1];
+            if (base === '模版' || base === '模板') return parts.length >= 2 ? parts[parts.length - 2] : base;
+            return base;
+        }
+
+        function tplFixSetNames() {
+            const a = tplState.sets[0], b = tplState.sets[1];
+            if (a.name && a.name === b.name) b.name = b.name + "②";     // 两套同名时加后缀区分，避免记忆串号
+        }
+
+        function tplEnsureActive() {
+            // 选中的那一套没有数量、另一套有时，自动切到另一套（和桌面版打开软件时一致）
+            const st = tplState.store;
+            if (!Object.keys(tplState.sets[st.active_set].counts).length && Object.keys(tplState.sets[1 - st.active_set].counts).length) {
+                st.active_set = 1 - st.active_set;
+            }
+        }
+
+        function tplSave() {
+            try {
+                localStorage.setItem(TPL_LS_KEY, JSON.stringify({ store: tplState.store, sets: tplState.sets }));
+                return true;
+            } catch (e) { return false; }
+        }
+
+        function tplLoad() {
+            try {
+                const raw = localStorage.getItem(TPL_LS_KEY);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                tplState.store = tplNormalizeStore(d.store);
+                if (Array.isArray(d.sets)) {
+                    tplState.sets = [tplNormSet(d.sets[0]), tplNormSet(d.sets[1])];
+                }
+            } catch (e) { /* 读不到就当作还没有数据 */ }
+        }
+
+        // ---------- 读取当前状态 ----------
+        function tplModeIdx() { return document.getElementById('tplModeOn').checked ? 1 : 0; }
+        function tplActiveIdx() { return tplState.store.active_set === 1 ? 1 : 0; }
+        function tplCounts() { return tplState.sets[tplActiveIdx()].counts; }
+        function tplActiveSetName() { return tplState.sets[tplActiveIdx()].name || ('模板' + (tplActiveIdx() + 1)); }
+        function tplGetRec(key) { return _hasOwn(tplState.store.records, key) ? tplState.store.records[key] : null; }
+        const _TPL_CN_NUM = { '一': 1, '二': 2, '两': 2, '兩': 2, '双': 2, '雙': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+        function _tplCanon(name) {
+            // 项目名/模板文件夹名 → [项目类型, 份数]。放鱼一桶 / 放鱼一份 / 放鱼 / 放生 都会得到 ['放鱼', 1]；认不出返回 null
+            const t = String(name == null ? '' : name).normalize('NFKC').replace(/\s+/g, '');
+            if (!t) return null;
+            const cands = [];
+            for (const typ of Object.keys(KEYWORDS)) {
+                for (const k of KEYWORDS[typ].concat([typ])) cands.push([k, typ]);
+            }
+            cands.sort((a, b) => b[0].length - a[0].length);
+            for (const [k, typ] of cands) {
+                if (!t.startsWith(k)) continue;
+                const rest = t.slice(k.length);
+                const m = rest.match(/^([0-9]{1,2}|[一二两兩双雙三四五六七八九十]{1,3})?(?:份|桶|筒|位|个|福|符)?$/);
+                if (!m) continue;
+                const q = m[1];
+                let n;
+                if (!q) n = 1;
+                else if (/^[0-9]+$/.test(q)) n = parseInt(q, 10);
+                else if (q === '十') n = 10;
+                else if (q.length === 1) n = _TPL_CN_NUM[q];
+                else if (q[0] === '十') n = 10 + (_TPL_CN_NUM[q[1]] || 0);
+                else n = null;
+                if (n) return [typ === '龙莲太岁' ? '化太岁' : typ, n];
+            }
+            return null;
+        }
+        function tplCount(counts, nm) {
+            // 某个项目行（如“放鱼一桶”）对应的模板数量。先按名字完全一致找；找不到时，容忍文件夹名的叫法不同：项目类型和份数一致就算同一个模板文件夹
+            if (!counts || !nm) return 0;
+            if (_hasOwn(counts, nm) && counts[nm]) return counts[nm];
+            const want = _tplCanon(nm);
+            if (!want) return 0;
+            for (const fname of Object.keys(counts).sort()) {
+                if (counts[fname]) {
+                    const c = _tplCanon(fname);
+                    if (c && c[0] === want[0] && c[1] === want[1]) return counts[fname];
+                }
+            }
+            return 0;
+        }
+
+        // ---- 循环范围（对应桌面版 run6.4.1：个人范围 + 前缀范围）。范围由电脑版设置，网页导入后按它分配，也能导出回电脑 ----
+        const TPL_RANGE_TYPES = ['化太岁', '化太岁单面', '龙莲太岁', '清水寺', '补财库', '消灾', '接贵人', '学业', '健康', '爱情', '踩小人', '放鱼', '香油', '斩小人'];
+        function tplRangeIdent(name) {
+            // 项目名/模板文件夹名 → [项目类型, 份数]；不支持设置范围的返回 null。龙莲太岁和化太岁分开记，一份和两份也分开记
+            let t = String(name == null ? '' : name).normalize('NFKC').replace(/\s+/g, '');
+            let qty = 1;
+            const m = t.match(/^(.+?)([0-9]{1,2}|[一二两兩双雙三四五六七八九十]{1,3})(?:份|桶|筒|位|个|福|符)?$/);
+            if (m) {
+                t = m[1];
+                const q = _tplCanon('放鱼' + m[2]);
+                if (!q) return null;
+                qty = q[1];
+            }
+            const c = _tplCanon(t);
+            if (!c) return null;
+            const typ = (t.includes('龙莲') || t.includes('龍蓮')) ? '龙莲太岁' : c[0];
+            return TPL_RANGE_TYPES.includes(typ) ? [typ, qty] : null;
+        }
+        function tplRangeKey(rec, setName, proj) {
+            // 某客户（或某前缀）记录里，和这个项目对应的范围条目名（先按名字完全一致，再按“同项目同份数”）；没有返回 null
+            const want = tplRangeIdent(proj);
+            if (!want) return null;
+            const d = ((((rec || {}).ranges || {})[setName]) || {});
+            if (_hasOwn(d, proj)) return proj;
+            for (const k of Object.keys(d)) {
+                const w = tplRangeIdent(k);
+                if (w && w[0] === want[0] && w[1] === want[1]) return k;
+            }
+            return null;
+        }
+        function tplRecRange(rec, setName, proj) {
+            // 某客户在某一套模板里，某项目的专属循环范围 [a, b]，没设置返回 null
+            try {
+                const key = tplRangeKey(rec, setName, proj);
+                const v = key ? rec.ranges[setName][key] : null;
+                if (v && parseInt(v[0], 10) >= 1 && parseInt(v[1], 10) >= parseInt(v[0], 10)) return [parseInt(v[0], 10), parseInt(v[1], 10)];
+            } catch (e) { /* 范围数据不对就当没设置 */ }
+            return null;
+        }
+        function tplPrefixRules() {
+            const st = tplState.store;
+            if (!st.prefix_ranges || typeof st.prefix_ranges !== 'object' || Array.isArray(st.prefix_ranges)) st.prefix_ranges = {};
+            return st.prefix_ranges;
+        }
+        function tplPrefixRange(key, setName, proj) {
+            // 某客户（归一后的名称）命中的前缀范围：几个前缀都命中时，取最长（最具体）且设置了这个项目的那条；没有返回 null
+            let best = null;
+            const rules = tplPrefixRules();
+            for (const pk of Object.keys(rules)) {
+                if (pk && key.startsWith(pk) && (best === null || pk.length > best[0].length)) {
+                    const rg = tplRecRange(rules[pk], setName, proj);
+                    if (rg) best = [pk, rg];
+                }
+            }
+            return best ? best[1] : null;
+        }
+        function tplNextInRange(last, a, b) {
+            // 在 a..b 里循环：上次在 [a,b) 里 → +1；上次就是 b 或不在范围内/没有记录 → 从 a 开始
+            return (last && a <= last && last < b) ? last + 1 : a;
+        }
+
+        function tplRecLast(rec, setName) {
+            // 某客户在某一套模板里，每个项目上次用到的号（旧版只有一套时的记录，归入第1套）
+            if (!rec) return {};
+            const bs = rec.by_set;
+            if (bs !== undefined && bs !== null) return Object.assign({}, bs[setName] || {});
+            if (setName && setName === tplState.sets[0].name) return Object.assign({}, rec.last || {});
+            return {};
+        }
+
+        function tplNowStr() {
+            const d = new Date(), p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+        }
+
+        function tplSaveRecLast(key, name, setName, last) {
+            const old = tplGetRec(key) || {};
+            let bs = old.by_set;
+            if (bs === undefined || bs === null) {
+                bs = {};
+                if (old.last && Object.keys(old.last).length && tplState.sets[0].name) {
+                    bs[tplState.sets[0].name] = Object.assign({}, old.last);     // 旧记录归入第1套
+                }
+            }
+            bs[setName] = last;
+            const newRec = { name: name, by_set: bs, time: tplNowStr() };
+            if (old.ranges && typeof old.ranges === 'object' && Object.keys(old.ranges).length) newRec.ranges = old.ranges;   // 客户专属循环范围不能被覆盖掉
+            tplSetRec(key, newRec);
+        }
+        function tplSetRec(key, value) {
+            Object.defineProperty(tplState.store.records, key, { value: value, writable: true, enumerable: true, configurable: true });
+        }
+
+        // ---------- 解析后：按“该客户上一次用到的模板号”往后给每一行填指定列 ----------
+        function applyTemplateAssign(text) {
+            tplPending = null;
+            if (tplModeIdx() !== 1) return "";
+            const cname = document.getElementById('tplCustomer').value;
+            const key = normCustomerKey(cname);
+            const sig = text.replace(/\s+/g, '');
+            if (!key) {
+                if (!tplNameWarned.has(sig)) {
+                    tplNameWarned.add(sig);
+                    alert("当前是“按记忆指定模板号”模式，但还没有输入【客户csv名称】。\n\n不输入客户名称，系统不知道把模板号记在哪个客户名下，所以这次指定列不会填。\n请先在上方输入客户csv名称，再点“解析数据”。");
+                }
+                return "⚠ 未填客户csv名称，指定列未填";
+            }
+            const counts = tplCounts();
+            if (!Object.keys(counts).length) return "⚠ 还没有导入模板数据，指定列未填";
+            const rec = tplGetRec(key);
+            // 始终接着记忆里“上一次导出/复制后”的号往后排（还没导出前重复点解析，记忆没变，所以号码也不会乱跳）
+            const setName = tplActiveSetName();
+            const startRec = tplRecLast(rec, setName);
+            const start = Object.assign({}, startRec);
+            const cur = Object.assign({}, start);
+            const missing = [];
+            const rangeUsed = [], rangeTxt = [];
+            let filled = 0;
+            for (const row of globalProcessedData) {
+                const nm = row[0];
+                if (!nm) continue;
+                const N = tplCount(counts, nm);
+                if (!N) {
+                    if (!missing.includes(nm)) missing.push(nm);
+                    continue;
+                }
+                const _rg = tplRecRange(rec, setName, nm) || tplPrefixRange(key, setName, nm);      // 个人范围优先，其次前缀范围
+                let n;
+                if (_rg) {
+                    let a = _rg[0], b = Math.min(_rg[1], N);
+                    if (a > b) { a = b = (a > N ? 1 : a); }
+                    n = tplNextInRange(_hasOwn(cur, nm) ? cur[nm] : 0, a, b);
+                    if (!rangeUsed.includes(nm)) { rangeUsed.push(nm); rangeTxt.push(`${nm}限定${a}-${b}号`); }
+                } else {
+                    n = ((_hasOwn(cur, nm) ? cur[nm] : 0) % N) + 1;
+                }
+                row[1] = String(n);
+                cur[nm] = n;
+                filled++;
+            }
+            tplPending = { key: key, name: cname.trim(), start: start, last: cur, sig: sig, set: setName, done: false };
+            let msg = `【${setName}】指定列已填 ${filled} 行（${Object.keys(startRec).length ? '接着上次' : '新客户从1号开始'}）`;
+            if (rangeTxt.length) msg += `（${rangeTxt.join('、')}）`;
+            if (missing.length) msg += `，无模板文件夹：${missing.join('、')}`;
+            return msg;
+        }
+
+        // 导出/复制时，把本次用到的模板号记到这个客户名下（只记最近一次，上一次自动覆盖）
+        function commitTemplateRecord() {
+            const p = tplPending;
+            if (!p || p.done) return;
+            try {
+                const last = Object.assign({}, p.start, p.last);
+                const st = tplState.sets.find(s => s.name === p.set);
+                const cnt = st ? st.counts : tplCounts();
+                // 以表格“指定”列当前的内容为准（你手动改过的号也会被记住）：每个项目取最后一行的号
+                document.querySelectorAll('#tableBody tr').forEach(tr => {
+                    const nm = tr.children[0] ? tr.children[0].innerText.trim() : "";
+                    if (!nm || !tplCount(cnt, nm)) return;
+                    const val = tr.children[1] ? tr.children[1].innerText.trim() : "";
+                    if (/^[0-9]+$/.test(val) && parseInt(val, 10) > 0) last[nm] = parseInt(val, 10);
+                });
+                tplSaveRecLast(p.key, p.name, p.set || tplActiveSetName(), last);
+                tplSave();
+                p.done = true;
+                document.getElementById('tplCustomer').value = "";      // 记录完成后清空客户名称，避免下一个客户忘记改名造成覆盖
+                const _cn = (p.name || "").trim();
+                document.getElementById('statusLabel').innerHTML += " &nbsp;|&nbsp; " + (_cn ? `已记录客户【${tplEscHtml(_cn)}】的模板号，客户名称已清空` : "已记录模板号，客户名称已清空");
+                tplRefreshUI();
+            } catch (e) { /* 记忆失败不影响导出 */ }
+        }
+
+        // ---------- 导入以前的客户csv → 更新记忆 ----------
+        function tplParseCsvLine(line) {
+            const out = []; let cur = '', q = false;
+            for (let i = 0; i < line.length; i++) {
+                const c = line[i];
+                if (q) {
+                    if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+                    else cur += c;
+                } else if (c === '"') q = true;
+                else if (c === ',') { out.push(cur); cur = ''; }
+                else cur += c;
+            }
+            out.push(cur);
+            return out;
+        }
+
+        function parseTemplateCsv(text, filename) {
+            // 读取以前导出的客户csv：返回 [客户名=文件名去掉.csv, {项目名称: 该项目“指定”列最后用到的模板号}]
+            const stem = String(filename || '').replace(/^.*[\\/]/, '').replace(/\.[^.]*$/, '');
+            const rows = text.split(/\r\n|\n|\r/).filter((l, i, a) => !(i === a.length - 1 && l === '')).map(tplParseCsvLine);
+            let iName = 0, iAssign = 1, start = 0;
+            if (rows.length) {
+                const hdr = rows[0].map(c => c.trim());
+                if (hdr.includes('名称') || hdr.includes('指定')) {
+                    start = 1;
+                    if (hdr.includes('名称')) iName = hdr.indexOf('名称');
+                    if (hdr.includes('指定')) iAssign = hdr.indexOf('指定');
+                }
+            }
+            const last = {};
+            for (const r of rows.slice(start)) {
+                if (r.length <= Math.max(iName, iAssign)) continue;
+                const nm = r[iName].trim();
+                const nums = r[iAssign].match(/\d+/g);
+                if (nm && nums && parseInt(nums[nums.length - 1], 10) > 0) last[nm] = parseInt(nums[nums.length - 1], 10);   // 同一项目取文件里最后出现的那个号
+            }
+            return [stem, last];
+        }
+
+        function tplDecodeCsv(buf) {
+            for (const enc of ['utf-8', 'gb18030']) {
+                try { return new TextDecoder(enc, { fatal: true }).decode(buf); } catch (e) { /* 换下一种编码 */ }
+            }
+            return null;
+        }
+
+        function tplOnCsvChosen(file) {
+            if (!file) return;
+            const fr = new FileReader();
+            fr.onload = function () {
+                const text = tplDecodeCsv(fr.result);
+                if (text === null) { alert("这个csv读不了（编码无法识别）。"); return; }
+                const [stem, data] = parseTemplateCsv(text, file.name);
+                if (!Object.keys(data).length) {
+                    alert("这个csv的“指定”列里没有找到模板号，请确认选对了文件。");
+                    return;
+                }
+                tplImportData = { stem: stem, data: data, filename: file.name };
+                document.getElementById('tplCustomer').value = stem;      // 文件名（不带.csv）自动填到上面，方便你二次检查
+                tplSetStatus(`状态：已读取 ${file.name}，共 ${Object.keys(data).length} 个项目的模板号 | 请核对上面客户名称，再点“更新记忆”`);
+            };
+            fr.onerror = function () { alert("这个csv读不了。"); };
+            fr.readAsArrayBuffer(file);
+        }
+
+        function tplUpdateMemoryFromCsv() {
+            if (!tplImportData) { alert("请先点“浏览导入csv”，选择以前导出的客户csv。"); return; }
+            const name = document.getElementById('tplCustomer').value.trim();
+            const key = normCustomerKey(name);
+            if (!key) { alert("上面的“客户csv名称”是空的，请填写客户名称后再更新记忆。"); return; }
+            const { data, filename } = tplImportData;
+            const counts = tplCounts();
+            const lines = [];
+            for (const nm of Object.keys(data)) {
+                const n = data[nm], N = tplCount(counts, nm);
+                const nxt = N ? (n % N + 1) : n + 1;
+                lines.push(`${nm}：用到 ${n} 号 → 下次从 ${nxt} 号开始` + (N ? "" : "（没找到该项目的模板文件夹）"));
+            }
+            const old = tplGetRec(key);
+            const tip = old ? "（这个客户已有记忆，相同项目会被覆盖，其他项目保留）" : "（新客户）";
+            const setName = tplActiveSetName();
+            if (!confirm(`客户：${name} ${tip}\n模板：${setName}\n来源：${filename}\n\n${lines.join("\n")}\n\n确定更新吗？`)) return;
+            const last = tplRecLast(old || {}, setName);
+            Object.assign(last, data);
+            tplSaveRecLast(key, name, setName, last);
+            tplSave();
+            tplPending = null;
+            tplImportData = null;
+            document.getElementById('tplCustomer').value = "";
+            tplRefreshUI();
+            tplSetStatus(`状态：已更新“${name}”在【${setName}】的模板记忆（${Object.keys(data).length} 个项目）| 客户名称已清空`);
+        }
+
+        // ---------- 模板复制记忆：把另一套模板里所有客户的记忆，复制到当前选中的这一套 ----------
+        function tplCopyMemoryFromSet() {
+            const target = tplActiveSetName();
+            const recs = tplState.store.records;
+            let names = [];
+            for (const key of Object.keys(recs)) {
+                const rec = recs[key] || {};
+                for (const nm of Object.keys(rec.by_set || {})) if (!names.includes(nm)) names.push(nm);
+                if ((rec.by_set === undefined || rec.by_set === null) && rec.last && Object.keys(rec.last).length &&
+                    tplState.sets[0].name && !names.includes(tplState.sets[0].name)) names.push(tplState.sets[0].name);
+            }
+            names = names.filter(n => n !== target);
+            if (!names.length) { alert(`除了当前这套【${target}】，没有找到其他模板的记忆。`); return; }
+            let src = names[0];
+            if (names.length > 1) {
+                const ans = prompt(`把哪一套模板的记忆，复制到当前这套【${target}】？\n请输入数字：\n` + names.map((n, i) => `${i + 1}. ${n}`).join("\n"), "1");
+                if (ans === null) return;
+                const idx = parseInt(ans, 10) - 1;
+                if (!(idx >= 0 && idx < names.length)) { alert("没有这个选项。"); return; }
+                src = names[idx];
+            }
+            const counts = tplCounts();
+            const plan = [];
+            let nCust = 0, nProj = 0, nReset = 0, nSkip = 0;
+            for (const key of Object.keys(recs)) {
+                const rec = recs[key];
+                const srcLast = tplRecLast(rec, src);
+                if (!Object.keys(srcLast).length) continue;
+                const cur = tplRecLast(rec, target);
+                const nw = Object.assign({}, cur);
+                let added = 0;
+                for (const pj of Object.keys(srcLast)) {
+                    let n = srcLast[pj];
+                    if (_hasOwn(cur, pj)) { nSkip++; continue; }
+                    const N = tplCount(counts, pj);
+                    if (N && n > N) { n = N; nReset++; }              // 下次就是 1 号
+                    nw[pj] = n;
+                    added++;
+                }
+                if (added) { plan.push([key, (rec && rec.name) || key, nw]); nCust++; nProj += added; }
+            }
+            if (!plan.length) { alert(`【${src}】里的记忆，在【${target}】里都已经有了，没有需要复制的。`); return; }
+            if (!confirm(`从【${src}】复制到【${target}】：\n\n客户 ${nCust} 个，项目记录 ${nProj} 条\n其中旧号超过新套模板数量、从 1 号重新开始的：${nReset} 条\n当前套已有、不覆盖的：${nSkip} 条\n\n确定复制吗？`)) return;
+            for (const [key, name, nw] of plan) tplSaveRecLast(key, name, target, nw);
+            tplSave();
+            tplPending = null;
+            tplRefreshUI();
+            tplSetStatus(`状态：已把【${src}】的记忆复制到【${target}】（${nCust} 个客户，${nProj} 条）`);
+        }
+
+        // ---------- 把电脑上的模板数据导入网页 ----------
+        function tplParseCountsText(text) {
+            // 纯文字格式（和桌面版鼠标悬停时看到的一样）：
+            //   【2026新模板】
+            //   化太岁一份：12
+            //   清水寺一份：8
+            const sections = [];
+            let cur = null;
+            for (const line of text.split(/\r?\n/)) {
+                const t = line.trim();
+                if (!t) continue;
+                let m = t.match(/^【(.+?)】\s*(.*)$/);
+                if (m) { cur = { name: m[1].trim(), root: m[2].trim(), counts: {} }; sections.push(cur); continue; }
+                m = t.match(/^(.+?)[\s:：=,，]+(\d+)$/);
+                if (m && parseInt(m[2], 10) > 0) {
+                    if (!cur) { cur = { name: '', root: '', counts: {} }; sections.push(cur); }
+                    cur.counts[m[1].trim()] = parseInt(m[2], 10);
+                }
+            }
+            return sections.filter(s => Object.keys(s.counts).length);
+        }
+
+        // ---------- 客户记忆 导出/导入 txt（和电脑版“导出记忆txt / 导入记忆txt”同一个格式）：只带走/更新勾选的客户，其他客户不受影响 ----------
+        const TPL_MEM_TAG = "皇恩寺理单客户记忆";
+
+        function tplRecForTransfer(rec) {
+            // 把一个客户的记录整理成统一格式 {name, by_set, ranges}（旧版只有 last 的归入第1套）
+            const bs = {};
+            const srcBs = (rec.by_set && typeof rec.by_set === 'object') ? rec.by_set : {};
+            for (const k of Object.keys(srcBs)) bs[k] = Object.assign({}, srcBs[k]);
+            if ((rec.by_set === undefined || rec.by_set === null) && rec.last && Object.keys(rec.last).length && tplState.sets[0].name) {
+                bs[tplState.sets[0].name] = Object.assign({}, rec.last);
+            }
+            const out = { name: rec.name || "", by_set: bs };
+            const rg = rec.ranges;
+            if (rg && typeof rg === 'object' && Object.keys(rg).length) {
+                out.ranges = {};
+                for (const sn of Object.keys(rg)) {
+                    out.ranges[sn] = {};
+                    for (const pj of Object.keys(rg[sn] || {})) out.ranges[sn][pj] = Array.from(rg[sn][pj]);
+                }
+            }
+            return out;
+        }
+
+        function tplMemStats(rec) {
+            const t = tplRecForTransfer(rec);
+            const nProj = Object.values(t.by_set).reduce((a, v) => a + Object.keys(v).length, 0);
+            return `${Object.keys(t.by_set).length} 套模板，${nProj} 条项目记录` + (t.ranges ? "，含循环范围" : "");
+        }
+        function tplMemLabel(key) {
+            if (key.startsWith(TPL_PRE)) {
+                const pk = key.slice(TPL_PRE.length), r = tplPrefixRules()[pk] || {};
+                return { name: '【前缀】' + (r.name || pk), small: '（循环范围：' + tplRangeText(r.ranges) + '；以它开头的客户都生效）' };
+            }
+            const rec = tplState.store.records[key] || {};
+            const hasPre = tplRuleKeys().some(pk => key.startsWith(pk));
+            return { name: String(rec.name || key), small: '（' + tplMemStats(rec) + (hasPre ? '，含前缀范围' : '') + '）' };
+        }
+
+        const TPL_PRE = "\x00P:";          // 导出列表里“前缀范围”那几行的标记（和桌面版一样）
+        function tplRuleKeys() {
+            const rules = tplPrefixRules();
+            return Object.keys(rules).filter(pk => rules[pk] && rules[pk].ranges && Object.keys(rules[pk].ranges).some(sn => Object.keys(rules[pk].ranges[sn] || {}).length))
+                .sort((a, b) => { const x = String(rules[a].name || a), y = String(rules[b].name || b); return x < y ? -1 : (x > y ? 1 : 0); });
+        }
+        function tplMemNameOf(k) {
+            if (k.startsWith(TPL_PRE)) { const pk = k.slice(TPL_PRE.length), r = tplPrefixRules()[pk]; return (r && r.name) || pk; }
+            const rec = tplState.store.records[k];
+            return (rec && rec.name) || k;
+        }
+        function tplBuildMemTxt(keys) {
+            const recs = tplState.store.records;
+            const rules = tplPrefixRules();
+            const ruleKeys = tplRuleKeys();
+            const cKeys = keys.filter(k => !k.startsWith(TPL_PRE));
+            const sel = new Set(keys.filter(k => k.startsWith(TPL_PRE)).map(k => k.slice(TPL_PRE.length)));
+            for (const pk of ruleKeys) if (cKeys.some(c => c.startsWith(pk))) sel.add(pk);      // 勾选了以它开头的客户，前缀范围自动带上
+            const out = {};
+            for (const k of cKeys) out[k] = tplRecForTransfer(recs[k]);
+            const payload = { tag: TPL_MEM_TAG, version: 1, exported: tplNowStr(), records: out };
+            const pKeys = ruleKeys.filter(pk => sel.has(pk));
+            if (pKeys.length) {
+                payload.prefix_ranges = {};
+                for (const pk of pKeys) {
+                    const r = rules[pk], rg = {};
+                    for (const sn of Object.keys(r.ranges || {})) { rg[sn] = {}; for (const pj of Object.keys(r.ranges[sn] || {})) rg[sn][pj] = Array.from(r.ranges[sn][pj]); }
+                    payload.prefix_ranges[pk] = { name: r.name || pk, ranges: rg };
+                }
+            }
+            return JSON.stringify(payload, null, 1);
+        }
+
+        function tplMemFileName(keys) {
+            const names = keys.map(k => k.startsWith(TPL_PRE) ? '前缀' + tplMemNameOf(k) : tplMemNameOf(k));
+            const d = new Date(), p = n => String(n).padStart(2, '0');
+            const day = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+            const base = names.length <= 3 ? names.join('_') : names.length + '个客户';
+            return `客户记忆_${base}_${day}.txt`.replace(/[\\/:*?"<>|]/g, '_');
+        }
+
+        function tplRangeText(rg) {
+            return Object.keys(rg || {}).map(sn => Object.keys(rg[sn] || {}).map(pj => `${pj}${rg[sn][pj][0]}-${rg[sn][pj][1]}`).join("、")).filter(Boolean).join("、");
+        }
+        function tplCheckAB(ab) {
+            if (!Array.isArray(ab) || ab.length !== 2 || isNaN(parseInt(ab[0], 10)) || isNaN(parseInt(ab[1], 10))) throw new Error('循环范围格式不对');
+            return [parseInt(ab[0], 10), parseInt(ab[1], 10)];
+        }
+
+        function tplImportMemTxt(d) {
+            // 只更新txt里这些客户（和前缀范围），没有的新建，有的按项目覆盖；这台手机上其他客户的记忆不受影响
+            const incoming = {};
+            for (const key of Object.keys(d.records || {})) {
+                const rec = d.records[key];
+                if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+                const k = normCustomerKey(rec.name || key) || key;
+                if (!k) continue;
+                if (rec.by_set !== undefined && (rec.by_set === null || typeof rec.by_set !== 'object' || Array.isArray(rec.by_set))) continue;
+                Object.defineProperty(incoming, k, { value: rec, writable: true, enumerable: true, configurable: true });
+            }
+            const inPre = {};
+            const srcPre = (d.prefix_ranges && typeof d.prefix_ranges === 'object' && !Array.isArray(d.prefix_ranges)) ? d.prefix_ranges : {};
+            for (const pk0 of Object.keys(srcPre)) {
+                const pr = srcPre[pk0];
+                if (pr && typeof pr === 'object' && pr.ranges && typeof pr.ranges === 'object' && !Array.isArray(pr.ranges)) {
+                    const pk = normCustomerKey(pr.name || pk0) || pk0;
+                    if (pk) Object.defineProperty(inPre, pk, { value: pr, writable: true, enumerable: true, configurable: true });
+                }
+            }
+            const ks = Object.keys(incoming), pks = Object.keys(inPre);
+            if (!ks.length && !pks.length) return { ok: false, msg: "这个txt里没有可导入的客户记忆。" };
+            const recs = tplState.store.records;
+            const mySets = tplState.sets.map(s => s.name).filter(Boolean);
+            const lines = [];
+            let nNew = 0, nUpd = 0;
+            const otherSets = [];
+            const noteSets = names => { for (const sn of names) if (!mySets.includes(sn) && !otherSets.includes(sn)) otherSets.push(sn); };
+            for (const k of ks) {
+                const rec = incoming[k];
+                const nm = rec.name || k;
+                const bs = rec.by_set || {};
+                let detail = Object.keys(bs).map(sn => `【${sn}】` + Object.keys(bs[sn] || {}).map(pj => `${pj}${bs[sn][pj]}号`).join("、")).join("；") || "（无项目记录）";
+                if (rec.ranges && Object.keys(rec.ranges).length) detail += "；循环范围：" + tplRangeText(rec.ranges);
+                noteSets(Object.keys(bs).concat(Object.keys(rec.ranges || {})));
+                const has = _hasOwn(recs, k);
+                if (has) nUpd++; else nNew++;
+                lines.push(`${nm}（${has ? '这台手机已有，按项目覆盖' : '新客户，直接新建'}）：${detail}`);
+            }
+            for (const pk of pks) {
+                const pr = inPre[pk];
+                noteSets(Object.keys(pr.ranges || {}));
+                lines.push(`【前缀】${pr.name || pk}（以它开头的客户都生效）：` + Object.keys(pr.ranges || {}).map(sn => Object.keys(pr.ranges[sn] || {}).map(pj => `【${sn}】${pj}${(pr.ranges[sn][pj] || [])[0]}-${(pr.ranges[sn][pj] || [])[1]}`).join("、")).filter(Boolean).join("、"));
+            }
+            let msg = `共 ${ks.length} 个客户：新建 ${nNew} 个，更新 ${nUpd} 个。\n这台手机上其他客户的记忆不受影响。`;
+            if (pks.length) msg += `\n同时导入前缀循环范围 ${pks.length} 条（同一个前缀、同一个项目的范围按txt里的覆盖，其他不动）。`;
+            if (otherSets.length) msg += `\n\n注意：txt里有当前没选用的模板名：${otherSets.sort().join('、')}。记忆会照样导入，等选用同名模板时生效。`;
+            if (!confirm(msg + "\n\n" + lines.join("\n") + "\n\n确定导入吗？")) return { ok: false, msg: "已取消导入，现有记忆没有改动。" };
+            const backup = {};
+            for (const k of ks) backup[k] = _hasOwn(recs, k) ? recs[k] : null;
+            const rules = tplPrefixRules();
+            const backupP = {};
+            for (const pk of pks) backupP[pk] = _hasOwn(rules, pk) ? JSON.parse(JSON.stringify(rules[pk])) : null;
+            try {
+                for (const k of ks) {
+                    const rec = incoming[k];
+                    const cur = _hasOwn(recs, k) ? recs[k] : null;
+                    const base = cur ? tplRecForTransfer(cur) : { name: rec.name || k, by_set: {} };
+                    for (const sn of Object.keys(rec.by_set || {})) {
+                        const v = rec.by_set[sn];
+                        if (v && typeof v === 'object' && !Array.isArray(v)) {
+                            if (!base.by_set[sn]) base.by_set[sn] = {};
+                            for (const pj of Object.keys(v)) {
+                                const n = v[pj];
+                                if ((typeof n === 'number' && Number.isInteger(n)) || /^[0-9]+$/.test(String(n))) base.by_set[sn][pj] = parseInt(n, 10);
+                            }
+                        }
+                    }
+                    for (const sn of Object.keys(rec.ranges || {})) {
+                        const dd = rec.ranges[sn];
+                        if (dd && typeof dd === 'object' && !Array.isArray(dd)) {
+                            if (!base.ranges) base.ranges = {};
+                            if (!base.ranges[sn]) base.ranges[sn] = {};
+                            for (const pj of Object.keys(dd)) base.ranges[sn][pj] = tplCheckAB(dd[pj]);
+                        }
+                    }
+                    base.name = (cur && cur.name) || rec.name || k;
+                    base.time = tplNowStr();
+                    tplSetRec(k, base);
+                }
+                for (const pk of pks) {
+                    const pr = inPre[pk];
+                    let cur = _hasOwn(rules, pk) ? rules[pk] : null;
+                    if (!cur) {
+                        cur = { name: pr.name || pk, ranges: {} };
+                        Object.defineProperty(rules, pk, { value: cur, writable: true, enumerable: true, configurable: true });
+                    }
+                    if (!cur.ranges) cur.ranges = {};
+                    for (const sn of Object.keys(pr.ranges || {})) {
+                        const dd = pr.ranges[sn];
+                        if (dd && typeof dd === 'object' && !Array.isArray(dd)) {
+                            for (const pj of Object.keys(dd)) {
+                                const ab = tplCheckAB(dd[pj]);
+                                const old = tplRangeKey(cur, sn, pj);          // 同一个项目只留一条
+                                if (old && cur.ranges[sn]) delete cur.ranges[sn][old];
+                                if (!cur.ranges[sn]) cur.ranges[sn] = {};
+                                cur.ranges[sn][pj] = ab;
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                for (const pk of pks) {                 // 出错就整体还原，不留下半截记忆
+                    if (backupP[pk] === null) delete rules[pk]; else Object.defineProperty(rules, pk, { value: backupP[pk], writable: true, enumerable: true, configurable: true });
+                }
+                for (const k of ks) {
+                    if (backup[k] === null) delete recs[k]; else tplSetRec(k, backup[k]);
+                }
+                return { ok: false, msg: "txt里的内容格式不对，已取消导入，现有记忆没有改动：" + e.message };
+            }
+            tplSave();
+            tplPending = null;
+            tplRefreshUI();
+            return { ok: true, msg: `已导入 ${ks.length} 个客户的记忆（新建 ${nNew}，更新 ${nUpd}）` + (pks.length ? `，含 ${pks.length} 条前缀循环范围` : '') + "：" + ks.map(k => incoming[k].name || k).concat(pks.map(pk => '前缀' + (inPre[pk].name || pk))).join("、") };
+        }
+
+        function tplImportText(text) {
+            text = String(text || '').replace(/^\uFEFF/, '').trim();
+            if (!text) return { ok: false, msg: "没有内容可导入，请先把电脑上生成的模板数据粘贴进来。" };
+            let d = null;
+            try { d = JSON.parse(text); } catch (e) { d = null; }
+            if (d && typeof d === 'object' && !Array.isArray(d) && d.tag === TPL_MEM_TAG && ((d.records && typeof d.records === 'object' && !Array.isArray(d.records)) || (d.prefix_ranges && typeof d.prefix_ranges === 'object'))) {
+                return tplImportMemTxt(d);       // 电脑“导出记忆txt”生成的文件：只合并里面的客户，绝不替换整个记忆
+            }
+            const notes = [];
+            if (d && typeof d === 'object' && !Array.isArray(d)) {
+                const store = tplNormalizeStore(d);
+                let sets;
+                if (Array.isArray(d.web_template_sets) && d.web_template_sets.length) {
+                    sets = [tplNormSet(d.web_template_sets[0]), tplNormSet(d.web_template_sets[1])];
+                } else {
+                    // 电脑原来的 理单模板记忆.json 里没有数量：套名由路径推出，数量沿用网页里同名那一套已有的
+                    sets = [0, 1].map(i => {
+                        const root = store.template_roots[i] || '';
+                        const name = root ? tplSetNameFromRoot(root) : '';
+                        const old = name ? tplState.sets.find(s => s.name === name) : null;
+                        return { root: root, name: name, counts: old ? Object.assign({}, old.counts) : {} };
+                    });
+                    notes.push("这份数据里没有模板数量，请再用“导出模板数据”小工具生成带数量的数据导入。");
+                }
+                if (!(d.prefix_ranges && typeof d.prefix_ranges === 'object') && tplState.store.prefix_ranges && Object.keys(tplState.store.prefix_ranges).length) {
+                    store.prefix_ranges = tplState.store.prefix_ranges;          // 旧版导出小工具不带前缀范围：沿用手机上已有的，不丢
+                    notes.push("这份数据里没有前缀循环范围（请用新版“导出模板数据.py”），手机上原有的前缀范围已保留。");
+                }
+                tplState.store = store;
+                tplState.sets = sets;
+            } else {
+                const secs = tplParseCountsText(text);
+                if (!secs.length) return { ok: false, msg: "这段内容看不懂：既不是电脑导出的模板数据，也不是“项目：数量”的文字。" };
+                secs.slice(0, 2).forEach((sc, i) => {
+                    const old = tplState.sets[i];
+                    tplState.sets[i] = { root: sc.root || old.root, name: sc.name || old.name || ('模板' + (i + 1)), counts: sc.counts };
+                });
+            }
+            tplFixSetNames();
+            tplEnsureActive();
+            tplSave();
+            tplRefreshUI();
+            const parts = tplState.sets.map((s, i) => {
+                const n = Object.keys(s.counts).length;
+                return n ? `${s.name || ('模板' + (i + 1))}：${n} 个项目 / ${Object.values(s.counts).reduce((a, b) => a + b, 0)} 个版` : null;
+            }).filter(Boolean);
+            const custN = Object.keys(tplState.store.records).length;
+            return { ok: true, msg: `导入完成。记忆客户 ${custN} 个${parts.length ? '；' + parts.join('；') : ''}。` + (notes.length ? '\n' + notes.join('\n') : '') };
+        }
+
+        // ---------- 把网页里的记忆导出（复制回电脑） ----------
+        function tplBuildExport() {
+            const s = tplState.store;
+            return JSON.stringify({
+                template_root: s.template_root,
+                template_roots: s.template_roots.slice(),
+                active_set: s.active_set,
+                mode: s.mode,
+                records: s.records,
+                prefix_ranges: tplPrefixRules(),
+                ae_path: s.ae_path || "",
+                caishen: s.caishen || {},
+                web_template_sets: tplState.sets.map(x => ({ root: x.root, name: x.name, counts: x.counts }))
+            }, null, 1);
+        }
+
+        // ---------- 界面 ----------
+        function tplRefreshUI() {
+            const st = tplState.store;
+            [0, 1].forEach(i => {
+                const s = tplState.sets[i];
+                const nm = s.name || ('模板' + (i + 1));
+                const has = Object.keys(s.counts).length > 0;
+                const btn = document.getElementById('tplSetBtn' + i);
+                btn.textContent = nm;
+                btn.disabled = !has;
+                btn.classList.toggle('active', st.active_set === i);
+                const info = document.getElementById('tplInfo' + i);
+                if (has) info.textContent = `${nm}：${Object.keys(s.counts).length} 个项目 / ${Object.values(s.counts).reduce((a, b) => a + b, 0)} 个版`;
+                else if (s.root) info.textContent = `${nm}：没有模板数量`;
+                else info.textContent = `模板${i + 1}：未导入`;
+                info.classList.toggle('empty', !has);
+            });
+            document.getElementById('tplModeOn').checked = st.mode === 1;
+            document.getElementById('tplModeOff').checked = st.mode !== 1;
+            document.getElementById('tplMemInfo').textContent = `已记忆客户：${Object.keys(st.records).length} 个`;
+        }
+
+        function tplShowInfoDetail(i) {
+            const s = tplState.sets[i];
+            const keys = Object.keys(s.counts).sort();
+            if (!keys.length) { alert(`模板${i + 1}还没有导入模板数量。`); return; }
+            alert(`【${s.name || ('模板' + (i + 1))}】${s.root}\n` + keys.map(k => `${k}：${s.counts[k]}`).join("\n"));
+        }
+
+        function tplCloseData() { document.getElementById('tplDataModal').style.display = 'none'; }
+
+        function tplCopyText(text, ta, okMsg) {
+            const done = okMsg || '已复制，可直接粘贴到电脑上的 理单模板记忆.json 里。';
+            const fallback = () => {
+                try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); document.execCommand('copy'); alert('已复制。'); }
+                catch (e) { alert('复制失败，请长按文本框手动全选复制。'); }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => alert(done), fallback);
+            } else fallback();
+        }
+
+        function tplShareTextFile(text, filename, onDone) {
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8;' });
+            if (navigator.share && navigator.canShare && typeof File === 'function') {
+                let file = null;
+                try { file = new File([blob], filename, { type: 'text/plain' }); } catch (e) { file = null; }
+                if (file && navigator.canShare({ files: [file] })) {
+                    navigator.share({ files: [file] }).then(() => { if (onDone) onDone(); }, err => {
+                        if (err && err.name === 'AbortError') return;
+                        downloadCsvFile(blob, filename);
+                        if (onDone) onDone();
+                    });
+                    return;
+                }
+            }
+            downloadCsvFile(blob, filename);
+            if (onDone) onDone();
+        }
+
+        // ---------- 导出客户记忆txt：勾选客户（可多选、可搜索）→ 分享/复制，电脑版“导入记忆txt”即可导入 ----------
+        let tplMemSel = new Set();
+        function tplMemAllKeys() {
+            const recs = tplState.store.records;
+            const c = Object.keys(recs).sort((a, b) => {
+                const x = String((recs[a] && recs[a].name) || a), y = String((recs[b] && recs[b].name) || b);
+                return x < y ? -1 : (x > y ? 1 : 0);
+            });
+            return c.concat(tplRuleKeys().map(pk => TPL_PRE + pk));
+        }
+        function tplMemRebuild() {
+            const ts = document.getElementById('tplMemSearch').value.trim().toLowerCase().split(/[\s,，、;；]+/).filter(Boolean);
+            const list = document.getElementById('tplMemList');
+            list.innerHTML = '';
+            let shown = 0;
+            for (const key of tplMemAllKeys()) {
+                const lb = tplMemLabel(key);
+                const hay = (lb.name + ' ' + key).toLowerCase();
+                if (ts.length && !ts.some(t => hay.includes(t))) continue;
+                shown++;
+                const lab = document.createElement('label');
+                lab.className = 'tpl-mem-row';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = tplMemSel.has(key);
+                cb.addEventListener('change', function () {
+                    if (cb.checked) tplMemSel.add(key); else tplMemSel.delete(key);
+                    tplMemRefreshSel();
+                });
+                const sp = document.createElement('span');
+                sp.textContent = lb.name;
+                const sm = document.createElement('small');
+                sm.textContent = lb.small;
+                sp.appendChild(sm);
+                lab.appendChild(cb); lab.appendChild(sp);
+                list.appendChild(lab);
+            }
+            document.getElementById('tplMemCount').textContent = ts.length ? `搜索结果：${shown} 个（点勾选框）` : `全部客户：${shown} 个（点勾选框）`;
+            tplMemRefreshSel();
+        }
+        function tplMemRefreshSel() {
+            const keys = tplMemAllKeys().filter(k => tplMemSel.has(k));
+            document.getElementById('tplMemSelInfo').textContent = keys.length
+                ? `已勾选 ${keys.length} 个：` + keys.map(k => k.startsWith(TPL_PRE) ? '前缀' + tplMemNameOf(k) : tplMemNameOf(k)).join('、')
+                : '还没有勾选客户';
+        }
+        function tplMemVisible(state) {
+            document.querySelectorAll('#tplMemList input[type=checkbox]').forEach(cb => { cb.checked = state; cb.dispatchEvent(new Event('change')); });
+        }
+        function tplMemSelectedKeys() {
+            return tplMemAllKeys().filter(k => tplMemSel.has(k));
+        }
+        function tplCloseMem() { document.getElementById('tplMemModal').style.display = 'none'; }
+        function tplOpenMemExport() {
+            if (!tplMemAllKeys().length) { alert('当前没有任何客户的模板记忆可以导出。'); return; }
+            tplMemSel = new Set();
+            const cur = document.getElementById('tplCustomer').value.trim();
+            document.getElementById('tplMemSearch').value = cur;
+            tplMemRebuild();
+            document.getElementById('tplMemModal').style.display = 'flex';
+        }
+        function tplMemDoShare() {
+            const keys = tplMemSelectedKeys();
+            if (!keys.length) { alert('请至少勾选一个客户。'); return; }
+            const names = keys.map(k => k.startsWith(TPL_PRE) ? '前缀' + tplMemNameOf(k) : tplMemNameOf(k));
+            const nPre = JSON.parse(tplBuildMemTxt(keys)).prefix_ranges;
+            const nP = nPre ? Object.keys(nPre).length : 0;
+            const nC = keys.filter(k => !k.startsWith(TPL_PRE)).length;
+            tplShareTextFile(tplBuildMemTxt(keys), tplMemFileName(keys), function () {
+                tplSetStatus(`状态：已导出 ${nC} 个客户的记忆` + (nP ? `（含 ${nP} 条前缀循环范围）` : '') + '：' + names.join('、'));
+            });
+        }
+        function tplMemDoCopy() {
+            const keys = tplMemSelectedKeys();
+            if (!keys.length) { alert('请至少勾选一个客户。'); return; }
+            const text = tplBuildMemTxt(keys);
+            const ta = document.getElementById('tplMemCopyBuf');
+            ta.value = text;
+            tplCopyText(text, ta, '已复制。把它存成 .txt 文件，在电脑版点“导入记忆txt”选择这个文件即可。');
+        }
+
+        function tplOpenModal(mode) {
+            const title = document.getElementById('tplDataTitle'), sub = document.getElementById('tplDataSub');
+            const ta = document.getElementById('tplDataText'), btns = document.getElementById('tplDataBtns');
+            const fileRow = document.getElementById('tplDataFileRow');
+            btns.innerHTML = '';
+            const mk = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.className = cls; b.onclick = fn; btns.appendChild(b); };
+            if (mode === 'import') {
+                title.textContent = '导入电脑模板数据';
+                sub.textContent = '把电脑上“导出模板数据”小工具生成的内容整段粘贴到下面（也可以选择它生成的txt文件）';
+                ta.value = ''; ta.readOnly = false; ta.placeholder = '在这里粘贴模板数据…';
+                fileRow.style.display = '';
+                mk('取消', 'btn-modal-cancel', tplCloseData);
+                mk('确认导入', 'btn-modal-confirm', function () {
+                    const r = tplImportText(ta.value);
+                    alert(r.msg);
+                    if (r.ok) { tplCloseData(); tplSetStatus('状态：' + r.msg.replace(/\n/g, ' ')); }
+                });
+            } else if (mode === 'memimport') {
+                title.textContent = '导入电脑数据（模板+记忆）';
+                sub.textContent = '选择电脑上“导出模板数据.py”生成的txt（含最新模板数量和全部客户记忆，会整体更新），或电脑版“导出记忆txt”生成的txt（只更新里面的客户）。也可以把内容整段粘贴到下面。';
+                ta.value = ''; ta.readOnly = false; ta.placeholder = '在这里粘贴电脑导出的内容…';
+                fileRow.style.display = '';
+                mk('取消', 'btn-modal-cancel', tplCloseData);
+                mk('确认导入', 'btn-modal-confirm', function () {
+                    const r = tplImportText(ta.value);
+                    alert(r.msg);
+                    if (r.ok) { tplCloseData(); tplSetStatus('状态：' + r.msg.replace(/\n/g, ' ')); }
+                });
+            } else {
+                const text = tplBuildExport();
+                title.textContent = '导出模板记忆';
+                sub.textContent = '复制全部内容，粘贴替换电脑上 理单模板记忆.json 里的内容并保存；或点“分享为txt文件”发到电脑';
+                ta.value = text; ta.readOnly = true;
+                fileRow.style.display = 'none';
+                mk('关闭', 'btn-modal-cancel', tplCloseData);
+                mk('分享为txt文件', 'btn-modal-cancel', function () { tplShareTextFile(text, '理单模板记忆.txt'); });
+                mk('复制全部', 'btn-modal-confirm', function () { tplCopyText(text, ta); });
+            }
+            document.getElementById('tplDataModal').style.display = 'flex';
+        }
+        function tplOpenImport() { tplOpenModal('import'); }
+        function tplOpenExport() { tplOpenModal('export'); }
+        function tplOpenMemImport() { tplOpenModal('memimport'); }
+
+        function tplInit() {
+            tplLoad();
+            tplFixSetNames();
+            tplEnsureActive();
+            document.getElementById('tplModeOff').addEventListener('change', function () { tplState.store.mode = 0; tplSave(); });
+            document.getElementById('tplModeOn').addEventListener('change', function () { tplState.store.mode = 1; tplSave(); });
+            [0, 1].forEach(i => {
+                document.getElementById('tplSetBtn' + i).addEventListener('click', function () {
+                    tplState.store.active_set = i; tplSave(); tplRefreshUI();
+                });
+                document.getElementById('tplInfo' + i).addEventListener('click', function () { tplShowInfoDetail(i); });
+            });
+            document.getElementById('tplMemSearch').addEventListener('input', tplMemRebuild);
+            document.getElementById('tplCsvFile').addEventListener('change', function () {
+                tplOnCsvChosen(this.files && this.files[0]);
+                this.value = '';
+            });
+            document.getElementById('tplDataFile').addEventListener('change', function () {
+                const f = this.files && this.files[0];
+                if (!f) return;
+                const fr = new FileReader();
+                fr.onload = function () { document.getElementById('tplDataText').value = String(fr.result || ''); };
+                fr.readAsText(f, 'utf-8');
+                this.value = '';
+            });
+            tplRefreshUI();
+            const noData = !Object.keys(tplState.sets[0].counts).length && !Object.keys(tplState.sets[1].counts).length;
+            document.getElementById('tplMore').open = noData;          // 第一次使用时展开，提示先导入模板数据
+        }
+        tplInit();
     </script>
 </body>
 </html>
