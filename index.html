@@ -118,11 +118,16 @@
             transition: all 0.2s ease;
         }
 
+        .single-switch { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; cursor: pointer; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; }
+        .single-switch input { width: 18px; height: 18px; }
+        .single-switch.on { color: #fff; background: #b3261e; border-color: #ffd54a; font-weight: bold; }   /* 开启时很醒目，防止忘记关 */
         .btn-parse {
             background-color: var(--gold);
             color: #000;
         }
-        .btn-parse:active { background-color: var(--gold-hover); }
+        .btn-parse:active { background-color: var(--gold-hover); transform: scale(0.97); }
+        .btn-parse.tapped { animation: tapFlash 0.25s ease-out; }
+        @keyframes tapFlash { 0% { filter: brightness(1.6); transform: scale(0.96); } 100% { filter: brightness(1); transform: scale(1); } }
 
         .btn-share {
             background-color: transparent;
@@ -256,7 +261,7 @@
 
     <div class="header">
         <div class="title">智能理单系统</div>
-        <div class="subtitle">化太岁 | 龙莲太岁 | 清水寺 | 补财库 | 消灾 | 贵人<br>学业 | 健康 | 爱情 | 踩小人 | 放鱼 | 香油</div>
+        <div class="subtitle">化太岁 | 龙莲太岁 | 清水寺 | 补财库 | 消灾 | 贵人<br>学业 | 健康 | 爱情 | 踩小人 | 放鱼 | 香油 | 斩小人</div>
         <button class="btn-caishen" onclick="window.location.href='caishen.html'">财神理单系统</button>
         <div style="font-size: 11px; color: var(--text-muted);">每个客户信息以空行分隔，一个客户多项目可写在同一段内</div>
         <div style="font-size: 11px; color: #8a6d3b; margin-top: 4px;">红色文字 = 系统提取到的审核外信息；点击表格内容可直接修改；名称变黄 = 字数超限</div>
@@ -300,9 +305,10 @@
     </div>
 
     <div class="glass-panel">
+        <label class="single-switch" id="taisuiSingleBox"><input type="checkbox" id="taisuiSingle" onchange="onTaisuiSingleToggled(this.checked)"> <span>太岁单面（开启后化太岁名称写“化太岁单面”，默认关闭）</span></label>
         <textarea id="inputArea" placeholder="请在此粘贴订单内容..."></textarea>
         <div class="action-buttons">
-            <button class="btn-parse" onclick="processOrders()">解析数据</button>
+            <button class="btn-parse" onclick="tapHaptic(this); processOrders()">解析数据</button>
             <button class="btn-share" onclick="openShareModal()">导出CSV并分享至微信</button>
             <button class="btn-copy" onclick="copyTableData()">复制数据表格</button>
         </div>
@@ -314,7 +320,7 @@
         <table id="resultTable">
             <thead>
                 <tr>
-                    <th>名称</th><th>指定</th><th>农历</th><th>年历</th><th>姓名</th><th>性别</th><th>属相</th><th>年龄</th><th>年</th><th>月</th><th>日</th><th>时辰</th><th>其他</th><th>编号</th>
+                    <th>名称</th><th>指定</th><th>农历</th><th>年历</th><th>姓名</th><th>性别</th><th>属相</th><th>年龄</th><th>年</th><th>月</th><th>日</th><th>时辰</th><th>其他</th><th>编号</th><th>今年</th><th>今月</th><th>今日</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
@@ -422,41 +428,42 @@
         // ================= 关键词（由 run5.6.9.py 原样导出） =================
         const KEYWORDS = {
             "化太岁": ["化解太岁", "化解太歲", "化解太岁符", "化解太歲符", "化双太岁", "化双份太岁", "化太岁双份", "化太岁两份", "太岁双份", "太岁两份", "双份太岁", "化太岁", "太岁", "化太歲", "太歲", "化太岁符", "太岁符", "化太歲符", "太歲符", "犯太岁", "犯太歲", "犯双太岁", "犯双份太岁", "犯太岁双份", "犯太岁两份", "犯太岁二份", "犯太岁双份", "犯太岁一份", "犯太歲一份"],
-            "清水寺": ["清水寺", "清水廟", "清水庙", "清水寺符", "清水庙符", "清水廟符"],
+            "清水寺": ["清水寺", "清水廟", "清水庙", "清水寺符", "清水庙符", "清水廟符", "清水健康", "清水健康符", "清水寺健康", "清水寺健康符", "清水廟健康", "清水庙健康", "清水廟健康符", "清水庙健康符"],
             "补财库": ["皇恩寺财富桶", "补财库", "補財庫", "财库", "財庫", "补财库符", "補財庫符", "财库符", "財庫符", "财库桶", "財庫桶", "补财库桶", "補財庫桶", "补财桶", "補財桶", "补财筒", "補財筒", "财库筒", "財庫筒", "补财库筒", "補財庫筒", "补财", "補財", "补财符", "補財符"],
-            "消灾": ["北斗经消灾", "北斗經消災", "北斗经消灾符", "北斗經消災符", "北斗消灾", "北斗消灾符", "北斗消灾福", "北斗消災", "北斗消災符", "北斗消災福", "北斗", "消灾", "消灾符", "消灾福", "消災", "消災符", "消災福", "化凶星", "化解凶星", "化解兇星", "化兇星", "化凶星符", "化解凶星符", "化解兇星符", "化兇星符", "凶星", "兇星", "凶星符", "兇星符", "凶星福", "兇星福"],
+            "消灾": ["犯凶星", "犯兇星", "犯凶星符", "犯兇星符", "犯凶星福", "犯兇星福", "北斗经消灾", "北斗經消災", "北斗经消灾符", "北斗經消災符", "北斗符", "北斗福", "北斗消灾", "北斗消灾符", "北斗消灾福", "北斗消災", "北斗消災符", "北斗消災福", "北斗", "消灾", "消灾符", "消灾福", "消災", "消災符", "消災福", "化凶星", "化解凶星", "化解兇星", "化兇星", "化凶星符", "化解凶星符", "化解兇星符", "化兇星符", "凶星", "兇星", "凶星符", "兇星符", "凶星福", "兇星福"],
             "健康": ["求健康", "接健康符", "接健康福", "接健康桶", "接健康筒", "接健康", "健康福", "健康符", "健康桶", "健康筒", "健康"],
             "接贵人": ["接贵人", "贵人", "迎贵人", "接貴人", "貴人", "迎貴人", "接贵人符", "贵人符", "迎贵人符", "接貴人符", "貴人符", "迎貴人符", "请贵人", "請貴人", "请貴人", "請贵人", "请贵人符", "請貴人符", "请貴人符", "請贵人符"],
-            "学业": ["学业事业符", "學業事業符", "学业符", "事业符", "学业", "事业", "學業符", "事業符", "學業", "事業"],
+            "学业": ["学业金", "事业金", "學業金", "事業金", "学业事业符", "學業事業符", "学业符", "事业符", "学业", "事业", "學業符", "事業符", "學業", "事業"],
             "爱情": ["爱情符", "爱情桶", "爱情筒", "爱情", "愛情符", "愛情桶", "愛情筒", "愛情"],
-            "踩小人": ["防小人", "防小人符", "踩小人", "送穷鬼", "送窮鬼", "送穷鬼踩小人", "送窮鬼踩小人", "送穷鬼踩小人符", "送窮鬼踩小人符", "踩小人符"],
+            "踩小人": ["防小人", "防小人符", "踩小人", "送穷鬼", "送窮鬼", "送穷鬼踩小人", "送窮鬼踩小人", "送穷鬼踩小人符", "送窮鬼踩小人符", "踩小人符", "踩小人送穷鬼", "踩小人送窮鬼", "踩小人送穷鬼符", "踩小人送窮鬼符"],
             "放鱼": ["放鱼", "放魚", "放生", "放生鱼", "放生魚"],
             "香油": ["捐香油", "捐香油", "香油", "捐油", "添油"],
+            "斩小人": ["拜拉胡斩小人", "拜拉胡斬小人", "斩小人", "斬小人"],
         };
-        const LONGLIAN_KEYS_RAW = ["龙莲寺化太岁", "龙莲寺犯太岁", "龙莲寺太岁", "龙莲寺化太歲", "龙莲寺犯太歲", "龙莲寺太歲", "龙莲寺", "龍蓮寺化太岁", "龍蓮寺犯太岁", "龍蓮寺太岁", "龍蓮寺化太歲", "龍蓮寺犯太歲", "龍蓮寺太歲", "龍蓮寺"];
-        const EXTRA_LABELS_TRAD = ["性別", "歲數", "周歲", "出生時間", "時辰", "吉時", "號", "出生年月日陽曆", "出生年月日陰曆", "出生年月日新曆", "出生年月日國曆", "陽曆生辰", "陰曆生辰", "農曆生辰", "新曆生辰", "國曆生辰", "客戶資訊", "客户资讯"];
+        const LONGLIAN_KEYS_RAW = ["龙莲化太岁", "龙莲犯太岁", "龙莲太岁", "龙莲化太歲", "龙莲犯太歲", "龙莲太歲", "龍蓮化太岁", "龍蓮犯太岁", "龍蓮太岁", "龍蓮化太歲", "龍蓮犯太歲", "龍蓮太歲", "龙莲寺化太岁", "龙莲寺犯太岁", "龙莲寺太岁", "龙莲寺化太歲", "龙莲寺犯太歲", "龙莲寺太歲", "龙莲寺", "龍蓮寺化太岁", "龍蓮寺犯太岁", "龍蓮寺太岁", "龍蓮寺化太歲", "龍蓮寺犯太歲", "龍蓮寺太歲", "龍蓮寺"];
+        const EXTRA_LABELS_TRAD = ["性別", "歲數", "周歲", "出生時間", "時辰", "吉時", "號", "出生年月日陽曆", "出生年月日陰曆", "出生年月日新曆", "出生年月日國曆", "出生年月日公曆", "陽曆生辰", "陰曆生辰", "農曆生辰", "新曆生辰", "國曆生辰", "公曆生辰", "客戶資訊", "客户资讯"];
         const _WISH_GROUPS = [[["学业", "事业", "學業", "事業"], ["有成", "进步", "進步", "顺利", "順利", "成功", "兴旺", "興旺", "发达", "發達", "高升", "精进", "精進", "腾飞", "騰飛", "顺遂", "順遂", "稳定", "穩定", "运势", "運勢", "运", "運", "蒸蒸日上", "步步高升", "平顺", "平順", "亨通", "如意", "圆满", "圓滿", "提升", "大成", "腾达", "騰達", "有起色", "双丰收", "雙豐收", "更上一层楼", "更上一層樓"]], [["贵人", "貴人"], ["相助", "多助", "扶持", "提携", "提攜", "帮助", "幫助", "运", "運", "缘", "緣", "来助", "來助", "出现", "出現", "临门", "臨門", "助力", "相扶", "多多", "常伴", "常在", "相伴", "降临", "降臨", "指路", "提拔", "相护", "相護", "护佑", "護佑", "庇佑", "多相助", "来相助", "來相助", "不断", "不斷"]], [["爱情", "愛情"], ["甜蜜", "顺利", "順利", "美满", "美滿", "圆满", "圓滿", "幸福", "和睦", "长久", "長久", "稳定", "穩定", "运势", "運勢", "运", "運", "如意", "顺遂", "順遂", "美好", "开花", "開花", "双丰收", "雙豐收", "和美", "顺心", "順心", "平顺", "平順", "价更高", "價更高", "诚可贵", "誠可貴", "常青", "更甜", "甜甜蜜蜜", "圆圆满满"]], [["财库", "財庫"], ["充盈", "丰盈", "豐盈", "丰厚", "豐厚", "满满", "滿滿", "稳固", "穩固", "兴旺", "興旺", "旺盛", "充足", "富足", "饱满", "飽滿", "厚实", "厚實", "广进", "廣進", "丰足"]], [["太岁", "太歲"], ["不犯", "保佑", "庇佑", "护佑", "護佑", "平安", "吉祥"]], [["消灾", "消災"], ["免难", "免難", "解难", "解難", "解厄", "延寿", "延壽", "增福", "添福", "吉祥", "祈福", "解困", "避难", "避難", "免灾", "免災"]]];
         const _WISH_INFIX = ["多多", "常常", "越来越", "越來越", "永远", "永遠", "一直", "总是", "總是", "多", "更", "常", "总", "總", "很", "会", "會", "能", "将", "將", "必"];
         const _WISH_SHARED_SUFFIX = ["越来越好", "越來越好", "更好", "更高", "更上一层楼", "更上一層樓", "一切顺利", "一切順利", "一帆风顺", "一帆風順", "事事顺心", "事事順心", "如愿以偿", "如願以償", "如愿", "如願", "美梦成真", "美夢成真", "成真", "节节高", "節節高", "日日高升", "步步高升", "平平安安", "顺顺利利", "順順利利", "开开心心", "開開心心", "红红火火", "紅紅火火", "更旺", "更强", "更強"];
         const _WISH_HEALTH_SUFFIX = ["平安", "快乐", "快樂", "长寿", "長壽", "顺利", "順利", "如意", "安康", "喜乐", "喜樂", "幸福", "无忧", "無憂", "美满", "美滿", "长久", "長久", "成长", "成長", "顺遂", "順遂", "平顺", "平順"];
         const EXTRA_WISH_PHRASES = ["爱情事业双丰收", "事业爱情双丰收", "學業事業雙豐收", "学业事业双丰收", "事业学业双丰收"];
         const _ATT_NAME_STOP = ["平安", "顺利", "健康", "如意", "快乐", "成功", "发财", "相助", "有成", "保佑", "吉祥", "圆满", "符", "福", "桶", "筒", "纸", "紙", "一份", "两份", "三份", "四份", "五份"];
-        const NAME_EXCLUSIONS = ["皇恩寺", "属相", "屬相", "生肖", "属", "屬", "性别", "性別", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "阳历", "陽曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "岁数", "歲數", "出生年月日", "出生年月日阳历", "出生年月日陽曆", "生日", "生辰", "时辰", "時辰"];
-        const QINGSHUI_KEYS_RAW = ["清水寺健康符", "清水寺健康", "清水寺健康", "清水健康", "清水健康", "清水廟健康符", "清水廟健康", "清水廟健康", "清水庙健康符", "清水庙健康", "清水庙健康", "清水寺", "清水廟", "清水庙"];
-        const LABELS_PERSON = ["皇恩寺", "是", "吉时", "吉", "性别", "性别", "属性", "屬性", "属相", "屬相", "生肖", "属", "屬", "出生年月日阳历", "出生年月日阴历", "出生年月日新历", "出生年月日国历", "出生年月日", "出生年月", "出生日期", "出生年", "生日", "年月日", "年月", "日期", "阳历生辰", "阴历生辰", "农历生辰", "新历生辰", "国历生辰", "生辰", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "岁数", "名字", "姓名", "真实姓名", "真實姓名", "名称", "名稱", "客户", "客戶", "时辰", "時間", "时间", "阳历", "陽曆", "号", "资料", "資料", "客户信息", "客戶信息", "男女", "项目", "女性", "男性", "女士", "男士", "女孩子", "男孩子", "女生", "男生", "女孩", "男孩"];
-        const LABELS_XIAOREN = ["皇恩寺", "是", "吉时", "吉", "性别", "属性", "屬性", "属相", "屬相", "生肖", "属", "屬", "出生年月日阳历", "出生年月日阴历", "出生年月日新历", "出生年月日国历", "出生年月日", "出生年月", "出生日期", "出生年", "生日", "年月日", "年月", "日期", "阳历生辰", "阴历生辰", "农历生辰", "新历生辰", "国历生辰", "生辰", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "岁数", "名字", "姓名", "真实姓名", "真實姓名", "名称", "名稱", "客户", "客戶", "时辰", "時間", "时间", "阳历", "陽曆", "号", "资料", "資料", "客户信息", "客戶信息", "男女", "女性", "男性", "女士", "男士", "女孩子", "男孩子", "女生", "男生", "女孩", "男孩"];
+        const NAME_EXCLUSIONS = ["皇恩寺", "属相", "屬相", "生肖", "属", "屬", "性别", "性別", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "公历", "公曆", "阳历", "陽曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "年纪", "年紀", "几岁", "幾歲", "岁数", "歲數", "出生年月日", "出生年月日阳历", "出生年月日陽曆", "生日", "生辰", "时辰", "時辰"];
+        const QINGSHUI_KEYS_RAW = ["清水寺接健康符", "清水寺接健康福", "清水寺接健康桶", "清水寺接健康筒", "清水寺接健康", "清水廟接健康符", "清水廟接健康", "清水庙接健康符", "清水庙接健康", "清水寺健康符", "清水寺健康", "清水寺健康", "清水健康", "清水健康", "清水廟健康符", "清水廟健康", "清水廟健康", "清水庙健康符", "清水庙健康", "清水庙健康", "清水寺", "清水廟", "清水庙"];
+        const LABELS_PERSON = ["皇恩寺", "是", "吉时", "吉", "性别", "性别", "属性", "屬性", "属相", "屬相", "生肖", "属", "屬", "出生年月日阳历", "出生年月日阴历", "出生年月日新历", "出生年月日国历", "出生年月日公历", "出生年月日", "出生年月", "出生日期", "出生年", "生日", "年月日", "年月", "日期", "阳历生辰", "阴历生辰", "农历生辰", "新历生辰", "国历生辰", "公历生辰", "生辰", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "公历", "公曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "年纪", "年紀", "几岁", "幾歲", "岁数", "名字", "姓名", "真实姓名", "真實姓名", "名称", "名稱", "客户", "客戶", "时辰", "時間", "时间", "阳历", "陽曆", "号", "资料", "資料", "客户信息", "客戶信息", "男女", "项目", "法事", "女性", "男性", "女士", "男士", "女孩子", "男孩子", "女生", "男生", "女孩", "男孩"];
+        const LABELS_XIAOREN = ["皇恩寺", "是", "吉时", "吉", "性别", "属性", "屬性", "属相", "屬相", "生肖", "属", "屬", "出生年月日阳历", "出生年月日阴历", "出生年月日新历", "出生年月日国历", "出生年月日公历", "出生年月日", "出生年月", "出生日期", "出生年", "生日", "年月日", "年月", "日期", "阳历生辰", "阴历生辰", "农历生辰", "新历生辰", "国历生辰", "公历生辰", "生辰", "农历", "農曆", "阴历", "陰曆", "旧历", "舊曆", "新历", "新曆", "国历", "國曆", "公历", "公曆", "年份", "出生", "虚岁", "虛歲", "年龄", "年齡", "年纪", "年紀", "几岁", "幾歲", "岁数", "名字", "姓名", "真实姓名", "真實姓名", "名称", "名稱", "客户", "客戶", "时辰", "時間", "时间", "阳历", "陽曆", "号", "资料", "資料", "客户信息", "客戶信息", "男女", "法事", "女性", "男性", "女士", "男士", "女孩子", "男孩子", "女生", "男生", "女孩", "男孩"];
         const LENGTH_RULES = [["接贵人", [[4, 22]]], ["健康", [[4, 22]]], ["爱情", [[4, 22]]], ["学业", [[4, 22]]], ["补财库", [[4, 22]]], ["消灾", [[4, 9], [5, 9], [6, 8]]], ["化太岁", [[12, 8]]], ["龙莲太岁", [[12, 8]]]];
 
         // 【龙莲太岁】龙莲寺 / 龙莲寺化太岁 / 龙莲寺犯太岁 / 龙莲寺太岁 都判断为龙莲太岁（填表规则同化太岁）
         const LONGLIAN_KEYS = _byLenDesc(LONGLIAN_KEYS_RAW);
         KEYWORDS['龙莲太岁'] = LONGLIAN_KEYS.slice();
         // 放鱼同款逻辑的项目（照搬原文）：放鱼(桶) / 香油(份)
-        const FANGYU_LIKE = ['放鱼', '香油'];
+        const FANGYU_LIKE = ['放鱼', '香油', '斩小人'];
 
         // 【符纸关键字】所有项目同步支持 "XX符纸"
         (function _addPaperKeywords() {
             for (const p_type of Object.keys(KEYWORDS)) {
-                if (p_type === '放鱼' || p_type === '香油') continue;
+                if (FANGYU_LIKE.includes(p_type)) continue;
                 const keys = KEYWORDS[p_type];
                 const extra = [];
                 for (const k of keys) {
@@ -507,7 +514,7 @@
                 const y = m[1], shu = m[2];
                 const md = rest.match(_rc(String.raw`^(\d{1,2})[.\-/·](\d{1,2})(?![\d.])`));
                 const mm = rest.match(_rc(String.raw`^(?:闰|閏)?(?:正|冬|腊|臘|[一二三四五六七八九十]{1,2}|\d{1,2})月`));
-                const ml = rest.match(_rc(String.raw`^(?:农历|農曆|阴历|陰曆|旧历|舊曆|阳历|陽曆|新历|新曆|国历|國曆)`));
+                const ml = rest.match(_rc(String.raw`^(?:农历|農曆|阴历|陰曆|旧历|舊曆|阳历|陽曆|新历|新曆|国历|國曆|公历|公曆)`));
                 if (ml) {
                     out += s.slice(pos, m.index) + ` ${shu} ${y}`;
                     pos = mEnd;
@@ -597,7 +604,7 @@
         const _LUNAR_FRAG_SRC = String.raw`(农历|農曆|阴历|陰曆|旧历|舊曆)[ \t]*((?:闰|閏)?(?:正|冬|腊|臘|[一二三四五六七八九十]{1,2}|\d{1,2})月[ \t]*(?:初[一二三四五六七八九十]|二十[一二三四五六七八九]?|三十|[十廿卅][一二三四五六七八九]?|[一二三四五六七八九]|\d{1,2})(?:日|号|號)?)`;
         const FRAG_PH = "";
         // 【阳历片段】第一个日期是农历/阴历时，后面没有年份的“阳历11月3号”：整段原样放进“其他”红字里
-        const _SOLAR_FRAG_SRC = String.raw`(阳历|陽曆|新历|新曆|国历|國曆)[ \t]*((?:闰|閏)?\d{1,2}月[ \t]*(?:初[一二三四五六七八九十]|二十[一二三四五六七八九]?|三十|[十廿卅][一二三四五六七八九]?|[一二三四五六七八九]|\d{1,2})(?:日|号|號)?)`;
+        const _SOLAR_FRAG_SRC = String.raw`(阳历|陽曆|新历|新曆|国历|國曆|公历|公曆)[ \t]*((?:闰|閏)?\d{1,2}月[ \t]*(?:初[一二三四五六七八九十]|二十[一二三四五六七八九]?|三十|[十廿卅][一二三四五六七八九]?|[一二三四五六七八九]|\d{1,2})(?:日|号|號)?)`;
         const SOLAR_PH = "";
 
         // 汇总所有名称关键词，用于精准识别名称行
@@ -608,7 +615,7 @@
             "四方贵人", "四方貴人", "八方贵人", "八方貴人",
             "踩小人", "送穷鬼", "送窮鬼", "放鱼", "放魚", "放生", "放生鱼", "放生魚"
         ], ...LONGLIAN_KEYS);
-        ALL_PRODUCT_KEYWORDS = _byLenDesc(_uniq(ALL_PRODUCT_KEYWORDS));
+        ALL_PRODUCT_KEYWORDS = _uniq(ALL_PRODUCT_KEYWORDS).sort((a, b) => (b.length - a.length) || (a < b ? -1 : a > b ? 1 : 0));   // 同长度按字符编码排序（和电脑版固定顺序一致）
 
         // 统一定义前置数量匹配正则前缀 (支持 "2份健康", "两健康" 或 "双份健康")
         const PREFIX_QTY_PATTERN = String.raw`(?:(?:([一二两三四五六七八九十双雙]+|[0-9]+)\s*(?:份|桶|位|(?:(?<=[0-9一二两三四五六七八九十双雙])|(?<=[0-9一二两三四五六七八九十双雙][ \t])|(?<=[0-9一二两三四五六七八九十双雙][ \t]{2}))个)\s*)|(?:(?<![月初廿卅一二两三四五六七八九十双雙])([一二两三四五六七八九十双雙]+)\s*))?`;
@@ -625,8 +632,10 @@
 
         // 【接贵人·几方】接4方贵人 / 四方贵人 / 贵人四方 / 接贵人八方 ……  N方 = N份
         const _FANG_NUM = String.raw`(?:[一二两三四五六七八九十]|\d{1,2})`;
-        const _FANG_GUIREN_SRC = String.raw`(?:接|迎|请|請)?[ \t]*(?:(` + _FANG_NUM + String.raw`)[ \t]*方[ \t]*(?:贵人|貴人)|(?:贵人|貴人)[ \t]*(` + _FANG_NUM + String.raw`)[ \t]*方)[！!❗]*` +
-            String.raw`|(?:接|迎|请|請)[ \t]*(` + _FANG_NUM + String.raw`)[ \t]*份(?:贵人|貴人)[！!❗]*`;
+        const _FANG_GAP = String.raw`[ \t]*[:：,，、]?[ \t]*[*×xX＊✖]?[ \t]*`;
+        const _FANG_GUIREN_SRC = String.raw`(?:接|迎|请|請)?[ \t]*(?:(` + _FANG_NUM + String.raw`)[ \t]*方[ \t]*(?:贵人|貴人)|(?:贵人|貴人)` + _FANG_GAP + String.raw`(` + _FANG_NUM + String.raw`)[ \t]*方)[！!❗]*` +
+            String.raw`|(?:接|迎|请|請)[ \t]*(` + _FANG_NUM + String.raw`)[ \t]*份(?:贵人|貴人)[！!❗]*` +
+            String.raw`|(` + _FANG_NUM + String.raw`)[ \t]*方[ \t]*(?:接|迎|请|請)(?:贵人|貴人)[！!❗]*`;
 
         // 【第二个同类词不去掉】学业 / 健康项目：红字里出现第二个同类关键词时原样保留
         const KEEP_SECOND_TYPES = { '学业': ['学业', '事业', '學業', '事業'], '健康': ['健康'] };
@@ -681,6 +690,24 @@
 
         // 【沿用上一段项目时，客户信息后面单独写的份数】
         const _BLOCK_TAIL_QTY_SRC = String.raw`(?<![\d一二两三四五六七八九十])([一二两三四五六七八九十]|十[一二三四五六七八九]?|\d{1,2})[ \t]*份(?![一-龥])`;
+        // 【6.2.2】这段资料里识别到的项目是否全部只来自祝福语（如“祝身体健康”“贵人相助”）。
+        // 以下两种仍算项目：①第一行单独就是这个词（当项目标题，“祝/愿/希望”开头的除外）；②这个词前后写了份数。
+        const _WISH_QTY = String.raw`(?:[0-9一二两兩三四五六七八九十双雙]+)[ \t]*(?:份|桶)`;
+        function onlyWishProducts(text) {
+            text = stripNumberEmoji(text);
+            const masked = maskWishPhrases(text);
+            if (masked === text || _extractProductsCore(masked).length || !_extractProductsCore(text).length) return false;
+            const first = text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/).find(ln => ln.trim()) || "";
+            const firstRest = maskWishPhrases(first);
+            if (firstRest !== first && !firstRest.replace(/[\W_]+/g, '') && !/^[\W_]*(?:祝|愿|願|希望)/.test(first)) return false;
+            const afterRe = _rc(String.raw`^[ \t]*(?:[*×xX✖＊][ \t]*[0-9一二两兩三四五六七八九十双雙]+|` + _WISH_QTY + String.raw`)`);
+            const beforeRe = _rc(_WISH_QTY + String.raw`[ \t]*$`);
+            for (const m of text.matchAll(_rc(_WISH_SRC, 'g'))) {
+                if (afterRe.test(text.slice(m.index + m[0].length)) || beforeRe.test(text.slice(0, m.index))) return false;
+            }
+            return true;
+        }
+
         function inheritedQtyProducts(block, inherited) {
             const ms = Array.from(block.matchAll(_rc(_BLOCK_TAIL_QTY_SRC, 'g'))).map(m => m[1]);
             if (ms.length !== 1) return inherited;
@@ -715,8 +742,9 @@
             return num_str + (num_str.endsWith("份") ? "" : "份");
         }
 
+        const _XIAOREN_SPLIT_RE = /踩小人[ \t\xa0\u3000,，、。.;；:：!！/／|+＋&＆\-—_·・~～和及]+(?=送[穷窮]鬼)/g;
         function _extractProductsCore(text) {
-            text = stripNumberEmoji(text);
+            text = stripNumberEmoji(text).replace(_XIAOREN_SPLIT_RE, '踩小人');
             const products = [];
             let scanText = text;
 
@@ -740,7 +768,7 @@
             if (matched_longlian) products.push({ type: '龙莲太岁', qty: "" });
 
             for (const _fm of scanText.matchAll(_rc(_FANG_GUIREN_SRC, 'g'))) {
-                products.push({ type: '接贵人', qty: formatQty(_fm[1] || _fm[2] || _fm[3]) });
+                products.push({ type: '接贵人', qty: formatQty(_fm[1] || _fm[2] || _fm[3] || _fm[4]) });
             }
 
             for (const p_type of Object.keys(KEYWORDS)) {
@@ -823,7 +851,7 @@
         const _SHU_ZODIAC_RE = /^[属屬][鼠牛虎兔龙龍蛇马馬羊猴鸡雞狗猪豬]/;
         // 【标签词不是姓名】"性别男""生肖牛""属相羊""年龄35"；含 早上/晚上/中午/凌晨 等时间词：它们是时间规则，不是姓名
         const _TIME_WORD_HEAD_RE = /^(?:[子丑寅卯辰巳午未申酉戌亥吉][时時]|[子丑寅卯辰巳午未申酉戌亥]时辰)/;
-        const _LABEL_HEAD_RE = /^(?:性别|性別|生肖|属相|屬相|年龄|年齡|出生|生日|生辰|时辰|時辰|凌晨|深夜|半夜|早上|早晨|上午|中午|下午|晚上|傍晚|夜里)/;
+        const _LABEL_HEAD_RE = /^(?:性别|性別|生肖|属相|屬相|年龄|年齡|年纪|年紀|法事|几岁|幾歲|出生|生日|生辰|时辰|時辰|凌晨|深夜|半夜|早上|早晨|上午|中午|下午|晚上|傍晚|夜里)/;
 
         // 【姓名中间有空格】“郑 爽 .1981.1.8 女 .猴”
         const _SPLIT_NAME_SRC = String.raw`^([ \t]*)([一-龥])[ \t　]+([一-龥]{1,2})(?=[ \t　.,，。、:：;；\d]|$)`;
@@ -842,8 +870,25 @@
         // 【8位纯数字日期紧贴姓名】“20141205肖平宇 男 13岁”：年月日连成 8 位数字、后面直接连着姓名时，补一个空格再识别
         const _DATE8_GLUE_SRC = String.raw`(?<![0-9])((?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?=[一-龥])(?![年月日号號岁歲时時点點分秒周属屬男女农農阴陰阳陽生])(?![子丑寅卯辰巳午未申酉戌亥][时時])`;
 
+        // 【6.2.x 前处理】年份后面的逗号（1983，3月）去掉；“项目:”标签去掉；“名字:”夹在中间时另起一行；姓名和性别连写（王小明男）拆开
+        const _NAME_GENDER_GLUE_SRC = String.raw`(^|[ \t\u3000,，、:：;；])([\u4e00-\u9fa5]{3})([男女])(?=[ \t\u3000]*(?:[0-9０-９]|[属屬农農阴陰阳陽公新旧舊]|[鼠牛虎兔龙龍蛇马馬羊猴鸡雞狗猪豬]|$|[\r\n,，。、；;]))`;
+        const _NAME_GENDER_GLUE_BAD = "男女属屬性生年月日岁歲时時符福桶筒份位";
+        function _splitNameGender(text) {
+            return text.replace(_rc(_NAME_GENDER_GLUE_SRC, 'gm'), (m0, g1, nm, g3) => {
+                if (_NAME_GENDER_GLUE_BAD.includes(nm[0]) || Object.keys(KEYWORDS).some(t => KEYWORDS[t].some(k => nm.includes(k))) ||
+                    ["性别", "性別", "生肖", "属相", "屬相", "出生", "生日", "生辰", "时辰", "時辰", "农历", "農曆", "阴历", "陰曆", "阳历", "陽曆", "公历", "公曆", "项目", "項目", "法事"].some(w => nm.includes(w))) return m0;
+                return g1 + nm + ' ' + g3;
+            });
+        }
+        function _prepPersonText(text) {
+            text = text.replace(_rc(String.raw`(?<![0-9])((?:19|20)\d{2})[ \t]*[，,、][ \t]*(?=\d{1,2}[ \t]*月)`, 'g'), (m0, y) => y + '年');
+            if (text.includes('项目') || text.includes('項目')) text = text.replace(_rc(String.raw`(^|[ \t\u3000,，、;；])(?:项目|項目)[ \t]*[:：]?[ \t]*`, 'gm'), (m0, g1) => g1);
+            if (text.includes('名字') || text.includes('姓名')) text = text.replace(_rc(String.raw`(?<=[,，、;；])[ \t]*(?:名字|姓名)[ \t]*[:：]?[ \t]*(?=[\u4e00-\u9fa5]{2,4})`, 'gm'), '\n名字：');
+            return _splitNameGender(text);
+        }
         function extractPersonInfo(text, keepType) {
             text = text.replace(_rc(_DATE8_GLUE_SRC, 'g'), '$1 ');
+            text = _prepPersonText(text);
             const info = _extractPersonInfoCore(text, keepType);
             if (info.name === "") {
                 const joined = _joinSplitNames(text);
@@ -863,7 +908,7 @@
             return info;
         }
 
-        const _CALENDAR_KEYS = ['农历', '農曆', '阴历', '陰曆', '旧历', '舊曆', '新历', '新曆', '国历', '國曆', '阳历', '陽曆'];
+        const _CALENDAR_KEYS = ['农历', '農曆', '阴历', '陰曆', '旧历', '舊曆', '新历', '新曆', '国历', '國曆', '公历', '公曆', '阳历', '陽曆'];
         // 【日期分隔符大全】- . / 各种长短横线、全角点、斜杠、下划线、波浪线……年月日里混着用也可以（如 1959-4–14）
         const _DSEP = String.raw`\-‐‑‒–—―−－﹣⁃./／\\＼．。·・•_~～`;
         const _CAL_PATTERN = "((?:" + _CALENDAR_KEYS.join("|") + ")?)" + String.raw`\s*`;
@@ -872,7 +917,7 @@
         // 【年月之间夹历法标签】如 "1988年阳历6月24"
         const _MID_CAL_PATTERN = "(?:((?:" + _CALENDAR_KEYS.join("|") + ")" + String.raw`[ \t]*))?`;
 
-        const _DATE_SRC = _CAL_PATTERN + _DATE_LABEL_PATTERN + String.raw`\s*[:：]?\s*(\d{4})(?:(?:[ \t]*年[ \t]*生?[ \t]*|[ \t]*(?=` + _CALENDAR_KEYS.join("|") + String.raw`))` + _MID_CAL_PATTERN + String.raw`|[ \t]*[` + _DSEP + String.raw`][ \t]*|[ \t]*月[ \t]*(?=[一二三四五六七八九十\d]{1,2}月)|[ \t]*)` + _MONTH_PATTERN + String.raw`(?:[ \t]*月[ \t]*|[ \t]*[` + _DSEP + String.raw`][ \t]*|[ \t]*)(初?[\d一二三四五六七八九十]{1,3})(?:[ \t]*(?:日|号|號))?`;
+        const _DATE_SRC = _CAL_PATTERN + _DATE_LABEL_PATTERN + String.raw`\s*[:：]?\s*(\d{4})(?:(?:[ \t]*年[ \t]*生?[ \t]*|[ \t]*(?=` + _CALENDAR_KEYS.join("|") + String.raw`))` + _MID_CAL_PATTERN + String.raw`|[ \t]*[` + _DSEP + String.raw`][ \t]*|[ \t]*月[ \t]*(?=[一二三四五六七八九十\d]{1,2}月)|[ \t]*)` + _MONTH_PATTERN + String.raw`(?:[ \t]*月[ \t]*|[ \t]*[` + _DSEP + String.raw`][ \t]*|[ \t]*)(初?[\d一二三四五六七八九十廿卅]{1,3})(?:[ \t]*(?:日|号|號))?`;
         const _YMD_SRC = _CAL_PATTERN + _DATE_LABEL_PATTERN + String.raw`\s*[:：]?\s*(\d{4})[` + _DSEP + String.raw`年]?(\d{2})[` + _DSEP + String.raw`月]?(\d{2})(?:[ \t]*(?:日|号|號))?`;
         const _LOOSE_DATE_SRC = _CAL_PATTERN + _DATE_LABEL_PATTERN + String.raw`\s*[:：]?\s*(\d{4})[ \t]*[` + _DSEP + String.raw`,，、]+[ \t]*(\d{1,2})[ \t]*[` + _DSEP + String.raw`,，、]+[ \t]*(\d{1,2})(?!\d)(?:[ \t]*(?:日|号|號))?`;
         // 【两位数年份】"83年""61年"
@@ -880,8 +925,9 @@
         const _SHORT_MD_SRC = "((?:" + _CALENDAR_KEYS.join("|") + ")?)" + String.raw`[ \t]*` +
             String.raw`(闰?[一二三四五六七八九十\d]{1,2}月|正月|腊月|冬月|\d{1,2}(?=[ \t]*[` + _DSEP + String.raw`]))[ \t]*(?:[` + _DSEP + String.raw`][ \t]*)?` +
             String.raw`(初?[\d一二三四五六七八九十廿卅]{1,3})(?:[ \t]*(?:日|号|號))?(?![\d岁歲])`;
-        const _DATE_SUFFIX_CAL_SRC = String.raw`^[ \t]*[)）】\]]?[ \t]*(农历|農曆|阴历|陰曆|旧历|舊曆|新历|新曆|国历|國曆|阳历|陽曆)(?![ \t]*[0-9一二三四五六七八九十闰閏正腊冬])`;
-        const _AGE_SRC = String.raw`(?:(\d{4})[ \t]*年[ \t]*)?(年龄|年齡|虚岁|虛歲|虚|虛|岁数|歲數|周岁|周歲)[:： \t]*(\d+)(?:[ \t]*(?:周岁|周歲|岁|歲))?|(?:(\d{4})[ \t]*年[ \t]*)?(\d+)[ \t]*(周岁|周歲|岁|歲|虛歲|虚岁|虚|虛)`;
+        const _DATE_SUFFIX_CAL_SRC = String.raw`^[ \t]*[)）】\]]?[ \t]*(农历|農曆|阴历|陰曆|旧历|舊曆|新历|新曆|国历|國曆|公历|公曆|阳历|陽曆)(?![ \t]*[0-9一二三四五六七八九十闰閏正腊冬])`;
+        const _AGE_SRC = String.raw`(?:(\d{4})[ \t]*年[ \t]*)?(年龄|年齡|年纪|年紀|几岁|幾歲|虚岁|虛歲|虚|虛|岁数|歲數|周岁|周歲)[:： \t]*(\d+)(?:[ \t]*(?:周岁|周歲|岁|歲))?|(?:(\d{4})[ \t]*年[ \t]*)?(?:周[ \t]*)?(\d+)[ \t]*(周岁|周歲|岁|歲|(?:虛歲|虚岁)(?![:：]*\d)|(?:虚|虛)(?![ \t]*(?:岁|歲)?[:： \t]*\d))`;   // 【6.4.1】“24 虚37岁”里的“虚”是后面 37 的前缀，不能当成 24 的后缀
+        const _MAX_AGE = 125;      // 【6.2.4】年龄最大 125 岁
         const _CLOCK_SRC = String.raw`(凌晨|深夜|半夜|早上|早晨|上午|中午|下午|晚上|傍晚|夜里|早|晚|中)?\s*(\d{1,2})\s*(?:点|时|時|[:：](?=[ \t]*\d{1,2}(?![\d岁歲年月日号虚虛])))\s*(\d{1,2})?\s*分?(?:[ \t]*(左右|多(?!少))|(?<=[点时時分\d])(半)(?![夜年天月日个]))?`;
         const _CN_CLOCK_SRC = String.raw`(凌晨|深夜|半夜|早上|早晨|上午|中午|下午|晚上|傍晚|夜里|早|晚|中)?\s*([一二三四五六七八九十]{1,2})\s*点\s*([一二三四五六七八九十]{1,2})?\s*分?(?:[ \t]*(左右|多(?!少))|(?<=[点时時分\d])(半)(?![夜年天月日个]))?`;
 
@@ -896,7 +942,7 @@
             return _rc(String.raw`${PREFIX_QTY_NO_CAPTURE}(双|雙)?[！!❗]*${safeKey}[！!❗]*\s*(?:各)?\s*(?:${_MULT_SIGNS}?\s*(?!\d{4})[0-9一二两三四五六七八九十双雙]+(?![0-9一二两三四五六七八九十双雙]*年))?\s*${_UNIT_TAIL}?[！!❗]*`, 'g');
         }
 
-        const _DELIMITERS = String.raw` \n\r\t\xA0,.\(\)（），：:;；。+＋!！、/／【】〖〗\[\]`;   // 【】[]也算分隔：“化太岁】龙丹”里的姓名不会被项目词连带吞掉
+        const _DELIMITERS = String.raw` \n\r\t\xA0,.\(\)（），：:;；。+＋!！、/／【】〖〗\[\]➕➖✖➗｜|·・•～~＆&＊*＝=`;   // 【】[]也算分隔：“化太岁】龙丹”里的姓名不会被项目词连带吞掉
         const _NAME_LABELS_ONLY = ["名字", "姓名", "真实姓名", "真實姓名", "客户", "客戶"];
 
         function _extractPersonInfoCore(text, keepType) {
@@ -1007,7 +1053,7 @@
             const allDates = [];
 
             const dateRegex = _rc(_DATE_SRC, 'g');
-            for (const mMatch of text.matchAll(dateRegex)) {
+            for (const mMatch of text.matchAll(_rc(_DATE_SRC, 'gd'))) {
                 let prefix = mMatch[1];
                 if (!prefix && mMatch[3]) prefix = mMatch[3].trim();
                 const tempY = mMatch[2];
@@ -1016,7 +1062,13 @@
                 if (/^\d+月$/.test(mRaw.replace(/[０-９]/g, '0'))) tempM = mRaw.replace('月', '').replace(/^0/, '');
 
                 const dayRaw = mMatch[5];
-                const tempD = dayRaw.startsWith('初') ? dayRaw : dayRaw.replace(/^0/, '');
+                let tempD = dayRaw.startsWith('初') ? dayRaw : dayRaw.replace(/^0/, '');
+
+                // 【6.2.0 连写月日】如 1983.315 / 1983315：会被拆成 31月5日。月和日紧挨着、一共 3 个数字、拆出来的月份大于 12 时，改按“1位月 + 2位日”识别（3月15日）
+                if (/^[0-9]{2}$/.test(mRaw) && /^[0-9]$/.test(dayRaw) && mMatch.indices[5][0] === mMatch.indices[4][1] && _pyInt(mRaw) > 12 && mRaw[0] !== '0') {
+                    tempM = mRaw[0];
+                    tempD = (mRaw[1] + dayRaw).replace(/^0/, '');
+                }
 
                 const fDate = `${tempY}年${tempM}${tempM.includes('月') ? '' : '月'}${tempD}${tempD.includes('日') ? '' : '日'}`;
                 allDates.push({ y: tempY, m: tempM, d: tempD, fullDate: fDate, prefix: prefix, raw: mMatch[0] });
@@ -1119,7 +1171,7 @@
             if (allDates.length > 1) secondDate = allDates[1].fullDate;
 
             // 【保留额外农历】/【农历归属】
-            const solarLabels = ['阳历', '陽曆', '新历', '新曆', '国历', '國曆'];
+            const solarLabels = ['阳历', '陽曆', '新历', '新曆', '国历', '國曆', '公历', '公曆'];
             const lunarLabels = ['农历', '農曆', '阴历', '陰曆', '旧历', '舊曆'];
             let keepLunar = "";
             let lunarFrag = null;
@@ -1144,17 +1196,29 @@
             let isFullAge = false;
             let ageRawMatch = "";
 
-            const ageMatch = text.match(_rc(_AGE_SRC));
+            // 【6.2.4】年龄后面写的其实是出生年月日（年龄：1977年3月10日），或者数字超过 125，都不算年龄：一个一个往后找，找到第一个合理的才算
+            let ageMatch = null;
+            for (const _am of text.matchAll(_rc(_AGE_SRC, 'gd'))) {
+                const _g = _am[3] ? 3 : 5;
+                const _an = _am[3] || _am[5];
+                if (!_an || _pyInt(_an) > _MAX_AGE) continue;
+                if (_rc(String.raw`^[ \t]*(?:年|月|日|号|號|[-/.－／．]\d)`).test(text.slice(_am.indices[_g][1]))) continue;      // 数字后面紧跟 年/月/日/号 或 -/. 加数字：是日期，不是年龄
+                ageMatch = _am;
+                ageMatch.endG = _am.indices[_g][1];
+                break;
+            }
             if (ageMatch) {
                 ageNum = ageMatch[3] || ageMatch[5];
                 const ageLabelText = ageMatch[2] || ageMatch[6];
                 ageRawMatch = ageMatch[0].trim();
                 if (ageLabelText && (ageLabelText.includes("虚") || ageLabelText.includes("虛"))) {
                     isNominalAge = true;
-                } else if (/周岁|周歲/.test(ageRawMatch)) {
+                } else if (/周岁|周歲/.test(ageRawMatch) || ageRawMatch.startsWith('周')) {    // 【6.4.1】“周7岁”也是周岁
                     isFullAge = true;   // 客户写了"63周岁"：输出时保留"周岁"两个字
                 }
             }
+            let isNominalAfter = false;      // 【6.4.1】“年龄：17虚岁”这种数字后面跟着虚岁（只给清水寺用）
+            if (ageMatch && !isNominalAge && _rc(String.raw`^[ \t]*(?:虚岁|虛歲|虚|虛)`).test(text.slice(ageMatch.endG))) isNominalAfter = true;
 
             if (!ageNum) {
                 let textForAgeSearch = text;
@@ -1177,7 +1241,8 @@
                 textForAgeSearch = textForAgeSearch.replace(/[属屬虚虛]/g, ' ');
 
                 // 单独一行的编号（"2" 换行 "、姓名…"）不是年龄，不取
-                let standaloneMatch = textForAgeSearch.match(_rc(String.raw`(?:^|[,.，、;；\s\(\)（）])(\d{1,3})(?=$|[,.，、;；\s\(\)（）])`));
+                const _ageSep = String.raw`,.，、;；。+＋➕➖✖➗｜|·・•～~＆&＊*＝=\s\(\)（）`;      // 【6.3.0】句号/加号等符号隔开的数字（34。 / ＋32＋）也算独立的年龄数字
+                let standaloneMatch = textForAgeSearch.match(_rc(String.raw`(?:^|[` + _ageSep + String.raw`])(\d{1,3})(?=$|[` + _ageSep + String.raw`])`));
                 if (standaloneMatch && _rc(String.raw`(?:^|\n)[ \t]*` + escapeRegExp(standaloneMatch[1]) + String.raw`[ \t]*\r?\n[ \t]*、`).test(text)) {
                     standaloneMatch = null;   // 编号，不是年龄
                 }
@@ -1253,12 +1318,13 @@
             else if (_calText.includes("旧历") || _calText.includes("舊曆")) calendarType = "旧历";
             else if (_calText.includes("新历") || _calText.includes("新曆")) calendarType = "新历";
             else if (_calText.includes("国历") || _calText.includes("國曆")) calendarType = "国历";
+            else if (_calText.includes("公历") || _calText.includes("公曆")) calendarType = "公历";
             else if (_calText.includes("阳历") || _calText.includes("陽曆")) calendarType = "阳历";
 
             let weekday = "";
             let rawWeekdayMatchStr = "";
             const textForWeekdaySearch = name ? _replAll(text, name, "____") : text;
-            const weekMatch = textForWeekdaySearch.match(/(?:星期|周|週)([一二三四五六日天1234567])/);
+            const weekMatch = textForWeekdaySearch.match(/(?:星期|周|週)([一二三四五六日天1234567])(?![ \t]*[岁歲])/);
             if (weekMatch) {
                 rawWeekdayMatchStr = weekMatch[0];
                 const val = weekMatch[1];
@@ -1376,7 +1442,7 @@
             const result = {
                 name: name, gender: gender, zodiac: zodiac, y: y, m: m, d: d,
                 fullDate: fullDate, secondDate: secondDate, textAfterA: textAfterA,
-                timeStr: timeStr, rawTimeMatchStr: rawTimeMatchStr, age: ageNum, isNominalAge: isNominalAge, isFullAge: isFullAge,
+                timeStr: timeStr, rawTimeMatchStr: rawTimeMatchStr, age: ageNum, isNominalAge: isNominalAge, isFullAge: isFullAge, isNominalAfter: isNominalAfter,
                 ageRawMatch: ageRawMatch,
                 calendarType: calendarType, weekday: weekday, rawWeekdayMatchStr: rawWeekdayMatchStr,
                 originalText: text, rawOriginalText: rawOriginalText, extraText: extraText,
@@ -1420,11 +1486,55 @@
             return (hour >= 0 && hour < 24) ? zArr[hour] : "吉";
         }
 
+        // ---------- 【6.1.5 化太岁/龙莲太岁 双生日智能】较短的那个生日写成汉字放“其他”列，较长的填年月日列 ----------
+        const _CN_DIGIT = "零一二三四五六七八九";
+        const _TS_LUNAR_LABELS = ['农历', '農曆', '阴历', '陰曆', '旧历', '舊曆'];
+        const _TS_SOLAR_LABELS = ['阳历', '陽曆', '新历', '新曆', '国历', '國曆', '公历', '公曆'];
+        function _intToCn(n) {
+            if (n < 10) return _CN_DIGIT[n];
+            if (n < 20) return "十" + (n > 10 ? _CN_DIGIT[n - 10] : "");
+            if (n < 100) return _CN_DIGIT[Math.floor(n / 10)] + "十" + (n % 10 ? _CN_DIGIT[n % 10] : "");
+            return String(n);
+        }
+        function arabicToCn(s) { return String(s).replace(/\d+/g, m0 => _intToCn(_pyInt(m0))); }
+        function shortYearCn(y) {
+            const ds = Array.from(String(y)).filter(c => /[0-9]/.test(c)).slice(-2);
+            return ds.length ? ds.map(c => _CN_DIGIT[parseInt(c, 10)]).join("") + "年" : "";
+        }
+        function taisuiOtherDateText(dObj, showYear) {
+            const prefix = dObj.prefix || "";
+            let m = arabicToCn(dObj.m);
+            if (!m.includes('月')) m += '月';
+            const d = arabicToCn(String(dObj.d).replace(/[日号號]$/, ''));
+            const lunarStyle = _TS_LUNAR_LABELS.includes(prefix) || (!_TS_SOLAR_LABELS.includes(prefix) && (
+                ['正月', '腊月', '臘月', '冬月', '闰', '閏'].some(x => m.includes(x)) || (!!d && '初廿卅'.includes(d[0]))));
+            return prefix + (showYear ? shortYearCn(dObj.y) : "") + m + d + (lunarStyle ? "" : "日");
+        }
+        function taisuiSmartDates(info) {
+            const ad = info.allDates || [];
+            if (ad.length < 2) return [info, null];
+            const a = ad[0], b = ad[1];
+            if (!(a.m && a.d && b.m && b.d)) return [info, null];
+            const showYear = String(a.y) !== String(b.y);
+            const ta = taisuiOtherDateText(a, showYear), tb = taisuiOtherDateText(b, showYear);
+            if (calcDisplayLen(ta) < calcDisplayLen(tb)) {          // 第一个生日更短：它进其他列，第二个按规则填年月日列
+                const info2 = Object.assign({}, info, { y: b.y, m: b.m, d: b.d, fullDate: b.fullDate, secondDate: a.fullDate, allDates: [b, a].concat(ad.slice(2)) });
+                return [info2, ta];
+            }
+            return [info, tb];
+        }
+
         function buildRow(prod, info, typeCount) {
-            if (prod.type === '龙莲太岁') {   // 填表逻辑完全同化太岁，只是名称列写“龙莲太岁”
-                const row = _buildRowCore({ type: '化太岁', qty: '' }, info, typeCount);
-                row[0] = '龙莲太岁';
-                return row;
+            if (prod.type === '化太岁' || prod.type === '龙莲太岁') {
+                const _r = taisuiSmartDates(info);
+                info = _r[0];
+                const _other = _r[1];
+                if (prod.type === '龙莲太岁') {   // 填表逻辑完全同化太岁，只是名称列写“龙莲太岁”
+                    const row = _buildRowCore({ type: '化太岁', qty: '' }, info, typeCount, _other);
+                    row[0] = '龙莲太岁';
+                    return row;
+                }
+                return _buildRowCore(prod, info, typeCount, _other);
             }
             return _buildRowCore(prod, info, typeCount);
         }
@@ -1469,8 +1579,9 @@
         // 限制（折算后的中文字数，数字/符号/空格算半个字）：取自 LENGTH_RULES['消灾']（姓名列 4、性别列 5、属相列 6）。
         // 只有"默认排好的结果"里有列超限时才启动；可调整：属相（去掉"属"/顺延到别的列）、年龄、时间、日期写法。
         // 在"能让三列都不超限"的方案里，优先改动小的；改动相近的方案之间随机选。实在放不下，就取超出最少的方案。
+        const _MUST_SHU_ZODIACS = ['猪', '豬', '狗', '鸡', '雞'];
         const _XZ_CN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
-        const _XZ_SOLAR_SRC = String.raw`^(阳历|陽曆|新历|新曆|国历|國曆)?\s*(\d{4})[年、.\-/](\d{1,2})[月、.\-/](\d{1,2})(?:日|号)?$`;
+        const _XZ_SOLAR_SRC = String.raw`^(阳历|陽曆|新历|新曆|国历|國曆|公历|公曆)?\s*(\d{4})[年、.\-/](\d{1,2})[月、.\-/](\d{1,2})(?:日|号)?$`;
         const _XZ_LUNAR_SRC = String.raw`^(农历|農曆|阴历|陰曆|旧历|舊曆)?\s*(\d{4})年(闰|閏)?(正|冬|腊|臘|[一二三四五六七八九十]{1,2}|\d{1,2})月?[ \t]*(初[一二三四五六七八九十]|二十[一二三四五六七八九]?|三十|[十廿卅][一二三四五六七八九]?|[一二三四五六七八九]|\d{1,2})(?:日|号)?$`;
         function _xzCn2Int(t) {
             if (_isDigitStr(t)) return _pyInt(t);
@@ -1530,7 +1641,8 @@
             if (info.secondDate) { d2 = plain(c6).trim(); rest6 = ""; }
             else { d2 = ""; rest6 = c6; }                      // 星期X/红色多余字原样留在属相列
             const zShu = !!zodiac && String(row[4]).includes("属" + zodiac);
-            const zVars = zodiac ? [zShu ? ("属" + zodiac) : zodiac].concat(zShu ? [zodiac] : []) : [""];
+            let zVars = zodiac ? [zShu ? ("属" + zodiac) : zodiac].concat(zShu ? [zodiac] : []) : [""];
+            if (_MUST_SHU_ZODIACS.includes(zodiac)) zVars = ["属" + zodiac];          // 【6.2.2】猪/狗/鸡缩短字数时也不能去掉“属”，只能换位置
             const v1 = _xzDateVariants(d1), v2 = _xzDateVariants(d2);
             const posCost = { 4: 0, 5: 2, 6: 3 };
             const cands = [];
@@ -1573,12 +1685,12 @@
             row[4] = pick[2]; row[5] = pick[3]; row[6] = pick[4];
         }
 
-        function _buildRowCore(prod, info, typeCount) {
+        function _buildRowCore(prod, info, typeCount, taisuiOther) {
             if (typeCount === undefined) typeCount = 1;
-            const row = new Array(14).fill("");
+            const row = new Array(17).fill("");
             row[0] = prod.type + prod.qty;
 
-            const allowedCalendars = ['农历', '阴历', '旧历', '新历', '国历'];
+            const allowedCalendars = ['农历', '阴历', '旧历', '新历', '国历', '公历'];
             const globalCalendar = allowedCalendars.includes(info.calendarType) ? info.calendarType : "";
 
             const allDates = info.allDates || [];
@@ -1591,7 +1703,7 @@
 
             let currentFullDate = info.fullDate;
             let _cnDayNoRi = false;
-            if (!['化太岁', '清水寺', '放鱼', '香油'].includes(prod.type)) {
+            if (!['化太岁', '清水寺', '放鱼', '香油', '斩小人'].includes(prod.type)) {
                 if (info.d && /[一二三四五六七八九十廿卅初]/.test(String(info.d))) {   // 日是汉字（初十/二十/十五…）：不加“日”，有没有写农历/阴历都一样
                     const mText = String(info.m) + (String(info.m).includes("月") ? "" : "月");
                     currentFullDate = `${info.y}年${mText}${info.d}`;
@@ -1608,7 +1720,7 @@
             const lunarCalendars = ['农历', '農曆', '阴历', '陰曆', '旧历', '舊曆'];
             let secondDateText = info.secondDate;
             let lunarDay1Stripped = _cnDayNoRi;      // 汉字日期去掉“日”后，后面接数字时间要补一个空格
-            if (!['化太岁', '放鱼', '香油'].includes(prod.type)) {
+            if (!['化太岁', '放鱼', '香油', '斩小人'].includes(prod.type)) {
                 if (lunarCalendars.includes(p1) && currentFullDate.endsWith('日')) {
                     currentFullDate = currentFullDate.slice(0, -1);
                     lunarDay1Stripped = true;
@@ -1628,7 +1740,7 @@
             let date2_str = info.secondDate ? (p2 + secondDateText) : "";
 
             const doubleDateTargets = ['接贵人', '爱情', '补财库', '健康', '学业'];
-            const solarCalendars = ['阳历', '陽曆', '新历', '新曆', '国历', '國曆'];
+            const solarCalendars = ['阳历', '陽曆', '新历', '新曆', '国历', '國曆', '公历', '公曆'];
             const _toDun = s => _replAll(_replAll(_replAll(_replAll(s, '年', '、'), '月', '、'), '日', ''), '号', '').replace(/、+$/, '');
             // 【双出生日期连写】补财库/贵人/学业/健康/爱情：农历片段视为第二个出生日期，紧跟第一个日期，只用空格相连
             let fragHtml = "";
@@ -1657,6 +1769,9 @@
 
             const typesNeedWeekSuffix = ['爱情', '学业', '接贵人', '健康', '补财库'];
             const req1_targets = ['补财库', '消灾', '接贵人', '学业', '健康', '爱情', '踩小人'];
+            // 【6.2.2】猪/狗/鸡 必须写“属X”：mustShu=true 时不再随机去掉“属”；zodiacText 是这几个项目固定排版时用的属相写法
+            const mustShu = req1_targets.includes(prod.type) && _MUST_SHU_ZODIACS.includes(info.zodiac);
+            const zodiacText = mustShu ? ("属" + info.zodiac) : info.zodiac;
 
             if (doubleDateTargets.includes(prod.type) && info.secondDate) {
                 dateWithCalendar = date1_str + " " + date2_str;
@@ -1684,6 +1799,11 @@
             if (info.age) {
                 if (['化太岁', '清水寺'].includes(prod.type)) {
                     ageLabel = info.isNominalAge ? `虚${info.age}` : String(info.age);
+                    if (prod.type === '清水寺') {      // 【6.4.1】清水寺：7周岁→“7周岁”；17虚岁/虚岁17→“虚17岁”；只写 33/35 仍然填 33/35
+                        if (info.isNominalAge || info.isNominalAfter) ageLabel = `虚${info.age}岁`;
+                        else if (info.isFullAge) ageLabel = `${info.age}周岁`;
+                    }
+                    if (prod.type === '化太岁' && info.isFullAge) ageLabel = `${info.age}周`;   // 【6.2.0】太岁项目（含单面、龙莲太岁）客户写“12周岁”：年龄列写“12周”
                 } else {
                     ageLabel = info.isNominalAge ? `虚${info.age}岁` : (info.isFullAge ? `${info.age}周岁` : `${info.age}岁`);
                 }
@@ -1696,7 +1816,7 @@
                 const _k2 = info.keep2nd[prod.type];
                 rawExtraText = fragHtml ? _k2.extraTextNoFrag : _k2.extraText;
             }
-            if (['化太岁', '清水寺', '放鱼', '香油'].includes(prod.type)) {
+            if (['化太岁', '清水寺', '放鱼', '香油', '斩小人'].includes(prod.type)) {
                 rawExtraText = info.extraTextDuo !== undefined ? info.extraTextDuo : info.extraText;   // 这几个项目不处理"多"，保持原行为
             }
             if (prod.type === '化太岁' && rawExtraText && info.lunarFrag) {
@@ -1772,7 +1892,8 @@
                     _dateStr = (_dateStr + (displayTime ? " " + displayTime : "")).trim();
                     const _extras = [];                                         // [文字, 连接符]
                     if (info.zodiac) {
-                        if (_pyRandom() > 0.5) _extras.push(["属" + info.zodiac, " "]);
+                        if (mustShu) _extras.push([zodiacText, _pyChoice([" ", "、"])]);   // 猪/狗/鸡一定带“属”，连接符仍随机
+                        else if (_pyRandom() > 0.5) _extras.push(["属" + info.zodiac, " "]);
                         else _extras.push([info.zodiac, "、"]);
                     }
                     if (ageLabel) _extras.push([ageLabel, _pyChoice([" ", "、"])]);
@@ -1792,6 +1913,14 @@
                     row[4] = _nameCol;
                     row[5] = _dateCol;
                     row[6] = _row6Text;
+                }
+
+                // 【6.3.9】踩小人：客户写了“周六/星期三”时保留输出：放在出生日期（性别列）后面，日期太长（超过 9 个字的宽度）就放到属相列
+                if (info.weekday) {
+                    const _wk = "周" + info.weekday;
+                    const _cand = (String(row[5]) + " " + _wk).trim();
+                    if (calcDisplayLen(_cand) <= 9) row[5] = _cand;
+                    else row[6] = [String(row[6]), _wk].filter(Boolean).join(" ");
                 }
 
                 let raw_text = info.originalText;
@@ -1866,25 +1995,31 @@
                 row[5] = ""; row[6] = info.zodiac; row[7] = ageLabel;
 
                 let qingshui_p1 = p1;
-                for (const k of ['阳历', '陽曆', '国历', '國曆']) qingshui_p1 = _replAll(qingshui_p1, k, '');
+                for (const k of ['阳历', '陽曆', '国历', '國曆', '公历', '公曆']) qingshui_p1 = _replAll(qingshui_p1, k, '');
 
                 row[8] = qingshui_p1 + String(info.y);
                 row[9] = currentMonth.replace('月', '');
                 row[10] = info.d;
                 row[12] = info.weekday;
+                if (info.weekday && rawExtraText) {
+                    // 【6.3.0】清水寺：写了“星期三/周四”时，“星期/周”两个字不再作为红字输出，直接去掉，只保留“三/四/日”（在“其他”列）
+                    const _xe = rawExtraText.replace(/星期|周|週/g, '').trim();
+                    extraHtml = _xe ? `<span style='color:#ff4444;'>${_xe}</span>` : "";
+                }
+                if (extraHtml) row[13] = extraHtml;      // 【6.2.3】清水寺：多余的字（如英文名 Yang Zhi）输出在“编号”列，红字；其他逻辑不变
 
             } else if (prod.type === '化太岁') {
-                if (info.weekday) {
-                    if (!p1) row[3] = "周" + info.weekday;
-                    else row[12] = "周" + info.weekday;
-                } else {
-                    row[3] = p1;
-                }
+                // 【6.1.5】年历列永远只放农历/阴历等历法标签；周几一律进“其他”红字
+                // 【6.2.6】客户给了星期几，而且没有写任何历法时，星期几自动填进“年历”列（周五），不再放“其他”列
+                const _weekInNianli = !!info.weekday && !p1 && !p2 && !info.calendarType;
+                row[3] = _weekInNianli ? ("周" + info.weekday) : p1;
 
                 const r12_parts = [];
                 // 化太岁："其他"框里的内容（周几 / 第二个日期 / 多余字）一律红色输出
-                if (row[12]) r12_parts.push(`<span style='color:#ff4444;'>${row[12]}</span>`);
-                if (date2_str) r12_parts.push(`<span style='color:#ff4444;'>${date2_str}</span>`);
+                if (info.weekday && !_weekInNianli) r12_parts.push(`<span style='color:#ff4444;'>周${info.weekday}</span>`);
+                // 【6.1.5】双日期智能：taisuiOther 是“较短的那个生日”（汉字数字、同年省年份、异年写九一年），不再用原来的 date2_str
+                const _otherDate = (taisuiOther !== undefined && taisuiOther !== null) ? taisuiOther : date2_str;
+                if (_otherDate) r12_parts.push(`<span style='color:#ff4444;'>${_otherDate}</span>`);
                 if (extraHtml) r12_parts.push(extraHtml);
 
                 row[12] = r12_parts.join(" ");
@@ -1897,10 +2032,10 @@
                 if (info.weekday) row[6] = "周" + info.weekday;
 
                 // 【消灾】年龄放在姓名列最后面（姓名 性别 属相 年龄），不再放到性别列
-                let _nameCell = `${info.name} ${info.gender} ${info.zodiac}`.trim() + (ageLabel ? " " + ageLabel : "");
+                let _nameCell = `${info.name} ${info.gender} ${zodiacText}`.trim() + (ageLabel ? " " + ageLabel : "");
                 if (typeCount > 1) {
                     // 【消灾随机排列】姓名在最前，性别/属相/年龄随机排序，属相随机带“属”，连接符随机用空格或顿号（出生日期仍在性别列）
-                    const _ps = [info.gender, info.zodiac ? ((_pyRandom() > 0.5 ? "属" : "") + info.zodiac) : "", ageLabel].filter(Boolean);
+                    const _ps = [info.gender, info.zodiac ? (((mustShu || _pyRandom() > 0.5) ? "属" : "") + info.zodiac) : "", ageLabel].filter(Boolean);
                     _pyShuffle(_ps);
                     let _cell = info.name;
                     _ps.forEach((_p, _i) => { _cell += (_i === 0 ? " " : _pyChoice([" ", "、"])) + _p; });
@@ -1942,7 +2077,7 @@
                 if (typeCount > 1) {
                     const pieces = [];
                     if (info.gender) pieces.push(info.gender);
-                    if (info.zodiac) pieces.push((Math.random() > 0.5 ? "属" : "") + info.zodiac);
+                    if (info.zodiac) pieces.push(((mustShu || Math.random() > 0.5) ? "属" : "") + info.zodiac);
                     if (ageLabel) pieces.push(ageLabel);
 
                     const dateTimeBlock = [dateWithCalendar].filter(Boolean).join(" ");
@@ -1977,16 +2112,16 @@
                     dateTimeStr = dateTimeStr.replace(/[\s.,[,，、;；]+$/, '').trim();
 
                     if (prod.type === '接贵人') {
-                        const infoParts = [info.name, info.gender, info.zodiac, ageLabel].filter(Boolean);
+                        const infoParts = [info.name, info.gender, zodiacText, ageLabel].filter(Boolean);
                         const personalStr = infoParts.join('、');
                         row[4] = [personalStr, dateTimeStr].filter(Boolean).join(" ");
                         if (extraHtml) row[4] += " " + extraHtml;
                     } else if (prod.type === '补财库') {
-                        const sexZodiac = (info.gender && info.zodiac) ? `${info.gender}、${info.zodiac}` : (info.gender || info.zodiac);
+                        const sexZodiac = (info.gender && info.zodiac) ? `${info.gender}、${zodiacText}` : (info.gender || zodiacText);
                         row[4] = [info.name, sexZodiac, ageLabel, dateTimeStr].filter(Boolean).join(" ");
                         if (extraHtml) row[4] += " " + extraHtml;
                     } else {
-                        row[4] = [info.name, info.gender, ageLabel, dateTimeStr, info.zodiac].filter(Boolean).join(" ");
+                        row[4] = [info.name, info.gender, ageLabel, dateTimeStr, zodiacText].filter(Boolean).join(" ");
                         if (extraHtml) row[4] += " " + extraHtml;
                     }
                 }
@@ -2052,7 +2187,10 @@
         }
 
         // ================= 整体解析（对应桌面版 processOrders 的数据部分，不碰界面） =================
+        const TAISUI_SINGLE_NAME = '化太岁单面';
         function parseOrders(rawText, again) {
+            const _tsEl = (typeof document !== 'undefined') ? document.getElementById('taisuiSingle') : null;
+            const _taisuiSingle = !!(_tsEl && _tsEl.checked);
             const text = rawText.trim();
             const data = [];
             const stats = {};
@@ -2064,11 +2202,12 @@
             let _firstBlock = true;
 
             for (const block of blocks) {
-                const cleanBlock = block.trim();
+                const cleanBlock = block.trim().replace(_XIAOREN_SPLIT_RE, '踩小人');
                 if (!cleanBlock) continue;
 
                 const person = extractPersonInfo(cleanBlock);
-                const currentBlockProducts = extractProductsFromBlock(cleanBlock);
+                let currentBlockProducts = extractProductsFromBlock(cleanBlock);
+                if (globalProducts.length && currentBlockProducts.length && onlyWishProducts(cleanBlock)) currentBlockProducts = [];   // 【6.2.2】只有祝福语：不算新项目，沿用前面的项目
                 if (currentBlockProducts.length) globalProducts = currentBlockProducts;
                 const productsToApply = currentBlockProducts.length ? tailQtyOwnProducts(cleanBlock, currentBlockProducts) : (globalProducts.length ? inheritedQtyProducts(cleanBlock, globalProducts) : globalProducts);
 
@@ -2077,7 +2216,7 @@
                 // 【第一个订单无法识别项目】只有排在最前面的第一个订单识别不出项目时，输出一个空行占位（中间的不识别订单仍按原逻辑跳过）
                 const _rowsBefore = data.length;
                 if (_firstBlock && !currentBlockProducts.length) {
-                    data.push(new Array(14).fill(""));
+                    data.push(new Array(17).fill(""));
                 }
                 _firstBlock = false;
 
@@ -2085,6 +2224,7 @@
                     for (const prod of productsToApply) {
                         typeCounts[prod.type] = (typeCounts[prod.type] || 0) + 1;
                         const row = buildRow(prod, person, again ? Math.max(2, typeCounts[prod.type]) : typeCounts[prod.type]);
+                        if (_taisuiSingle && prod.type === '化太岁') row[0] = TAISUI_SINGLE_NAME + row[0].slice('化太岁'.length);   // 【6.1.8】只换名称前缀，份数和其他列原样保留
                         data.push(row);
                         stats[prod.type] = (stats[prod.type] || 0) + 1;
                     }
@@ -2093,7 +2233,7 @@
                 // 【任意位置不识别的客户信息】这个客户块一行都没生成，但里面有姓名或出生日期（说明是客户资料，只是没识别出来）时，
                 // 也输出一个空行占位，提醒别漏单。只有项目名、没有客户资料的“标题块”仍按原逻辑跳过。
                 if (data.length === _rowsBefore && (person.name !== "" || person.y !== "")) {
-                    data.push(new Array(14).fill(""));
+                    data.push(new Array(17).fill(""));
                 }
             }
             return { data: data, stats: stats };
@@ -2118,6 +2258,31 @@
         let globalProcessedData = [];
         let _lastParseText = null;
 
+        function onTaisuiSingleToggled(on) {
+            // 切换“太岁单面”：不改动当前表格，重新点“解析数据”后生效（和电脑版一致）
+            document.getElementById('taisuiSingleBox').classList.toggle('on', !!on);
+            const hint = globalProcessedData.length ? " | 请重新点“解析数据”生效" : "";
+            document.getElementById('statusLabel').textContent = "状态：太岁单面" + (on ? "已开启（化太岁名称写“化太岁单面”）" : "已关闭（化太岁名称照常输出）") + hint;
+        }
+
+        // 【点击触感】点“解析数据”时手机震动一下（安卓用 vibrate；iPhone 不支持 vibrate，改用开关控件触发系统触感），并有按钮闪一下的视觉反馈
+        let _hapticSw = null;
+        function tapHaptic(btn) {
+            try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+            try {
+                if (!_hapticSw) {
+                    const lb = document.createElement('label');
+                    lb.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;';
+                    const ip = document.createElement('input');
+                    ip.type = 'checkbox'; ip.setAttribute('switch', '');
+                    lb.appendChild(ip); document.body.appendChild(lb);
+                    _hapticSw = lb;
+                }
+                _hapticSw.click();
+            } catch (e) {}
+            try { if (btn) { btn.classList.remove('tapped'); void btn.offsetWidth; btn.classList.add('tapped'); } } catch (e) {}
+        }
+
         function processOrders() {
             const text = document.getElementById('inputArea').value.trim();
             if (!text) return;
@@ -2138,7 +2303,7 @@
             document.getElementById('statusLabel').innerHTML = statusText;
         }
 
-        const COL_NAMES = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "编号"];
+        const COL_NAMES = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "编号", "今年", "今月", "今日"];
 
         function updateLengthWarning(tr) {
             // 按字数规则刷新这一行"名称"的黄色提醒（只改显示颜色，不改任何内容）
@@ -2252,7 +2417,7 @@
 
             closeShareModal();
 
-            const header = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "编号"];
+            const header = ["名称", "指定", "农历", "年历", "姓名", "性别", "属相", "年龄", "年", "月", "日", "时辰", "其他", "编号", "今年", "今月", "今日"];
             let csvContent = header.join(",") + "\r\n";
             
             const tbody = document.getElementById('tableBody');
@@ -2421,7 +2586,7 @@
             // 项目名/模板文件夹名 → [项目类型, 份数]。放鱼一桶 / 放鱼一份 / 放鱼 / 放生 都会得到 ['放鱼', 1]；认不出返回 null
             const t = String(name == null ? '' : name).normalize('NFKC').replace(/\s+/g, '');
             if (!t) return null;
-            const cands = [];
+            const cands = [['化太岁单面', '化太岁单面']];      // 化太岁单面是单独的模板项目，不和“化太岁一份”混用
             for (const typ of Object.keys(KEYWORDS)) {
                 for (const k of KEYWORDS[typ].concat([typ])) cands.push([k, typ]);
             }
